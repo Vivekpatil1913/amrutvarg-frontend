@@ -81,13 +81,13 @@ const validate = (v, t) => {
   else if (!isDate(v.dateOfBirth)) e.dateOfBirth = t.errors.date;
   else if (!isPastDate(v.dateOfBirth)) e.dateOfBirth = t.errors.dobPast;
   if (!v.declarationAccepted) e.declarationAccepted = t.errors.declaration;
-  // Optional: checked only when something was typed.
-  if (v.contactNumber.trim() && !isMobile(v.contactNumber)) e.contactNumber = t.errors.mobile;
   if (!v.casteId) e.casteId = t.errors.selectOption;
   else if (v.casteId === OTHER_CASTE && !v.otherCasteName.trim()) e.otherCasteName = t.errors.required;
 
   if (v.category === 'SCHOOL') {
     if (!v.standard) e.standard = t.errors.selectOption;
+    // School only, and optional: checked only when something was typed.
+    if (v.contactNumber.trim() && !isMobile(v.contactNumber)) e.contactNumber = t.errors.mobile;
     req('parentGuardianName');
     return e;
   }
@@ -117,11 +117,10 @@ const validate = (v, t) => {
   return e;
 };
 
-// Shared by both categories. A blank contact number is sent as null.
+// Shared by both categories.
 const castePayload = (v) => {
   const other = v.casteId === OTHER_CASTE;
   return {
-    contactNumber: v.contactNumber.trim() || null,
     casteId: other ? OTHER_CASTE : Number(v.casteId),
     otherCasteName: other ? v.otherCasteName.trim() : undefined,
   };
@@ -138,6 +137,8 @@ const toPayload = (v, vargId) => {
       course: 'SCHOOL_STUDENT',
       standard: v.standard,
       parentGuardianName: v.parentGuardianName.trim(),
+      // Student / guardian contact: school form only. Blank is sent as null.
+      contactNumber: v.contactNumber.trim() || null,
       ...castePayload(v),
       declarationAccepted: true,
     };
@@ -225,6 +226,8 @@ export default function ParticipantForm({ varg, onClose }) {
     setValues((prev) => ({
       ...prev,
       category,
+      // The contact number belongs to the school form; never carry it over.
+      contactNumber: category === 'SCHOOL' ? prev.contactNumber : '',
       course: category === 'SCHOOL' ? 'SCHOOL_STUDENT' : prev.course === 'SCHOOL_STUDENT' ? '' : prev.course,
     }));
 
@@ -298,8 +301,10 @@ export default function ParticipantForm({ varg, onClose }) {
             {v.category ? (
               <div className="form-grid">
                 {field('name', 'st-name', s.fullName, true, <input className="input" {...bind('name', 'st-name')} autoComplete="name" maxLength={255} />)}
-                {/* Optional: no asterisk, and a blank value never blocks submission. */}
-                {field(
+                {/* School students only (a college student gives Mobile and
+                    WhatsApp instead). Optional: no asterisk, and a blank
+                    value never blocks submission. */}
+                {school ? field(
                   'contactNumber',
                   'st-contact',
                   s.contactNumber,
@@ -315,7 +320,7 @@ export default function ParticipantForm({ varg, onClose }) {
                     placeholder={t.organizer.mobilePlaceholder}
                   />,
                   { hint: s.contactNumberHint },
-                )}
+                ) : null}
                 {college ? (
                   <>
                     {field(
