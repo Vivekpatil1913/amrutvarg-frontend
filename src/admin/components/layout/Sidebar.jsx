@@ -5,7 +5,7 @@ import {
   Landmark, Map, MapPin, MapPinned, Milestone, Info, Activity, Clock, Quote,
   ClipboardList, Contact2, Link2, Clapperboard, Mic, Building2,
   MessageSquareWarning, PartyPopper, UserCog, ScrollText, School, GraduationCap,
-  CalendarCheck,
+  CalendarCheck, Tags,
 } from "lucide-react";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 import { avatarSrc } from "../../avatar.js";
@@ -53,6 +53,7 @@ const NAV_GROUPS = [
       { to: "/admin/masters/vibhags", icon: Map, label: "Vibhag Master" },
       { to: "/admin/masters/districts", icon: MapPinned, label: "District Master" },
       { to: "/admin/masters/talukas", icon: Milestone, label: "Taluka Master" },
+      { to: "/admin/masters/castes", icon: Tags, label: "Caste Master" },
     ],
   },
   {

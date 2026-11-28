@@ -19,6 +19,7 @@ import { vargPlaceName } from '../../data/vargNamesEn';
 import { useForm } from '../../hooks/useForm';
 import { isDate, isEmail, isMobile, isPastDate, isPin } from '../../services/validation';
 import { submitParticipant } from '../../services/submissions';
+import { OTHER_CASTE, casteLabel, useCastes } from '../../data/useCastes';
 
 // Options and rules carried over from the live portal's participant form.
 // School students get a short form (no mobile number); college students get
@@ -50,6 +51,9 @@ const INITIAL = {
   rollNumber: '',
   address: '',
   parentGuardianName: '',
+  contactNumber: '',
+  casteId: '',
+  otherCasteName: '',
   cityTaluka: '',
   district: '',
   pinCode: '',
@@ -77,6 +81,10 @@ const validate = (v, t) => {
   else if (!isDate(v.dateOfBirth)) e.dateOfBirth = t.errors.date;
   else if (!isPastDate(v.dateOfBirth)) e.dateOfBirth = t.errors.dobPast;
   if (!v.declarationAccepted) e.declarationAccepted = t.errors.declaration;
+  // Optional: checked only when something was typed.
+  if (v.contactNumber.trim() && !isMobile(v.contactNumber)) e.contactNumber = t.errors.mobile;
+  if (!v.casteId) e.casteId = t.errors.selectOption;
+  else if (v.casteId === OTHER_CASTE && !v.otherCasteName.trim()) e.otherCasteName = t.errors.required;
 
   if (v.category === 'SCHOOL') {
     if (!v.standard) e.standard = t.errors.selectOption;
@@ -87,7 +95,8 @@ const validate = (v, t) => {
   req('education');
   if (!v.mobile.trim()) e.mobile = t.errors.required;
   else if (!isMobile(v.mobile)) e.mobile = t.errors.mobile;
-  if (v.whatsappNumber.trim() && !isMobile(v.whatsappNumber)) e.whatsappNumber = t.errors.mobile;
+  if (!v.whatsappNumber.trim()) e.whatsappNumber = t.errors.required;
+  else if (!isMobile(v.whatsappNumber)) e.whatsappNumber = t.errors.mobile;
   if (v.email.trim() && !isEmail(v.email)) e.email = t.errors.email;
   if (!v.course) e.course = t.errors.selectOption;
   else {
@@ -108,6 +117,16 @@ const validate = (v, t) => {
   return e;
 };
 
+// Shared by both categories. A blank contact number is sent as null.
+const castePayload = (v) => {
+  const other = v.casteId === OTHER_CASTE;
+  return {
+    contactNumber: v.contactNumber.trim() || null,
+    casteId: other ? OTHER_CASTE : Number(v.casteId),
+    otherCasteName: other ? v.otherCasteName.trim() : undefined,
+  };
+};
+
 const toPayload = (v, vargId) => {
   // School: only the short form's fields; nothing hidden is sent.
   if (v.category === 'SCHOOL') {
@@ -119,6 +138,7 @@ const toPayload = (v, vargId) => {
       course: 'SCHOOL_STUDENT',
       standard: v.standard,
       parentGuardianName: v.parentGuardianName.trim(),
+      ...castePayload(v),
       declarationAccepted: true,
     };
   }
@@ -131,7 +151,7 @@ const toPayload = (v, vargId) => {
     gender: v.gender,
     dateOfBirth: v.dateOfBirth,
     bloodGroup: v.bloodGroup || undefined,
-    whatsappNumber: opt(v.whatsappNumber),
+    whatsappNumber: v.whatsappNumber.trim(),
     email: opt(v.email),
     course: v.course,
     academicYear: Number(v.academicYear),
@@ -148,6 +168,7 @@ const toPayload = (v, vargId) => {
     emergencyContactName: v.emergencyContactName.trim(),
     emergencyContactRelationship: v.emergencyContactRelationship.trim(),
     emergencyContactPhone: v.emergencyContactPhone.trim(),
+    ...castePayload(v),
     declarationAccepted: true,
   };
 };
@@ -158,6 +179,7 @@ export default function ParticipantForm({ varg, onClose }) {
   const formRef = useRef(null);
   const form = useForm(INITIAL, validate, t);
   const cfg = useFormConfig('participant');
+  const { castes, loading: castesLoading } = useCastes();
   const { values: v, setValue, setValues } = form;
   const placeName = vargPlaceName(varg, lang);
   const school = v.category === 'SCHOOL';
@@ -220,6 +242,10 @@ export default function ParticipantForm({ varg, onClose }) {
       otherLanguage: code === 'OTHER' && !checked ? '' : prev.otherLanguage,
     }));
 
+  // Leaving 'Other' clears the typed name, so it is never sent by mistake.
+  const onCaste = (casteId) =>
+    setValues((prev) => ({ ...prev, casteId, otherCasteName: casteId === OTHER_CASTE ? prev.otherCasteName : '' }));
+
   const done = form.status === 'preview' || form.status === 'sent' || !cfg.isActive;
   const declError = form.errorFor('declarationAccepted');
   const catError = form.errorFor('category');
@@ -272,6 +298,24 @@ export default function ParticipantForm({ varg, onClose }) {
             {v.category ? (
               <div className="form-grid">
                 {field('name', 'st-name', s.fullName, true, <input className="input" {...bind('name', 'st-name')} autoComplete="name" maxLength={255} />)}
+                {/* Optional: no asterisk, and a blank value never blocks submission. */}
+                {field(
+                  'contactNumber',
+                  'st-contact',
+                  s.contactNumber,
+                  false,
+                  <input
+                    className="input"
+                    {...bind('contactNumber', 'st-contact', s.contactNumberHint)}
+                    onChange={(e) => setValue('contactNumber', e.target.value.replace(/\D/g, ''))}
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    autoComplete="tel-national"
+                    placeholder={t.organizer.mobilePlaceholder}
+                  />,
+                  { hint: s.contactNumberHint },
+                )}
                 {college ? (
                   <>
                     {field(
@@ -323,6 +367,35 @@ export default function ParticipantForm({ varg, onClose }) {
                   true,
                   <input className="input" {...bind('dateOfBirth', 'st-dob')} type="date" max={new Date().toISOString().slice(0, 10)} autoComplete="bday" />,
                 )}
+                {field(
+                  'casteId',
+                  'st-caste',
+                  s.caste,
+                  true,
+                  <select className="input" {...bind('casteId', 'st-caste')} onChange={(e) => onCaste(e.target.value)}>
+                    <option value="">{castesLoading ? s.casteLoading : t.common.select}</option>
+                    {castes.map((c) => (
+                      <option key={c.id} value={String(c.id)}>
+                        {casteLabel(c, lang)}
+                      </option>
+                    ))}
+                    <option value={OTHER_CASTE}>{s.casteOther}</option>
+                  </select>,
+                )}
+                {v.casteId === OTHER_CASTE
+                  ? field(
+                      'otherCasteName',
+                      'st-other-caste',
+                      s.otherCasteName,
+                      true,
+                      <input
+                        className="input"
+                        {...bind('otherCasteName', 'st-other-caste')}
+                        maxLength={120}
+                        placeholder={s.otherCastePlaceholder}
+                      />,
+                    )
+                  : null}
                 {school
                   ? field('parentGuardianName', 'st-parent', s.parentName, true, <input className="input" {...bind('parentGuardianName', 'st-parent')} maxLength={255} />)
                   : null}
@@ -343,7 +416,7 @@ export default function ParticipantForm({ varg, onClose }) {
                       </select>,
                     )}
                     {field('email', 'st-email', s.email, false, <input className="input" {...bind('email', 'st-email')} type="email" autoComplete="email" maxLength={255} />)}
-                    <Field id="st-whatsapp" label={s.whatsapp} error={form.errorFor('whatsappNumber')}>
+                    <Field id="st-whatsapp" label={s.whatsapp} required error={form.errorFor('whatsappNumber')}>
                       <input
                         className="input"
                         {...bind('whatsappNumber', 'st-whatsapp')}

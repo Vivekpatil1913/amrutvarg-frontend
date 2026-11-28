@@ -7286,3 +7286,118 @@ body {
   .path--report:focus-within { transform: none; }
   .modal__panel--report { animation: none; }
 }
+
+/* ====================================================================
+   "कॉल करा" — District Officer directory (DistrictCallModal)
+   ==================================================================== */
+.callmodal .modal__body { padding-bottom: var(--pad); }
+.callmodal__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  margin-bottom: var(--s-4);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+}
+.callmodal__state-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brand-ink);
+}
+.callmodal__state-name { flex: 1 1 12rem; font-weight: 700; color: var(--ink); }
+.callmodal__search {
+  position: sticky;
+  top: calc(-1 * var(--pad));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) 0 var(--s-3);
+  margin-bottom: var(--s-2);
+  background: var(--bg);
+}
+.callmodal__search .input { flex: 1; min-width: 0; }
+.callmodal__count { flex: none; font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+.callmodal__group + .callmodal__group { margin-top: var(--s-5); }
+.callmodal__division {
+  margin: 0 0 var(--s-2);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--brand-ink);
+}
+.callmodal__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+.callmodal__table tr + tr > * { border-top: 1px solid var(--line); }
+.callmodal__district {
+  width: 34%;
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 700;
+  color: var(--ink);
+}
+.callmodal__officers { padding: var(--s-2) var(--s-4); vertical-align: top; }
+.callmodal__officers ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+.callmodal__officer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-1) 0;
+}
+.callmodal__name { color: var(--ink-2); overflow-wrap: anywhere; }
+.callmodal__role {
+  display: inline-block;
+  margin-left: var(--s-2);
+  padding: 0 var(--s-2);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: var(--bg-alt);
+  color: var(--muted);
+}
+.callmodal__tel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-line);
+  background: var(--surface);
+  color: var(--brand-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+.callmodal__tel:hover,
+.callmodal__tel:focus-visible { background: var(--brand); color: #fff; }
+.callmodal__none, .callmodal__empty { color: var(--muted); font-size: 0.9rem; }
+.callmodal__empty { padding: var(--s-6) 0; text-align: center; }
+.footer__call {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--s-3);
+}
+@media (max-width: 600px) {
+  .callmodal__table, .callmodal__table tbody, .callmodal__table tr { display: block; }
+  .callmodal__district { display: block; width: auto; padding-bottom: 0; }
+  .callmodal__officers { display: block; padding-top: var(--s-1); }
+  .callmodal__table tr + tr > * { border-top: 0; }
+  .callmodal__table tr + tr { border-top: 1px solid var(--line); }
+}

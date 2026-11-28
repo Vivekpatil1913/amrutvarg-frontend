@@ -258,7 +258,6 @@ function ContentDashboard() {
   const maxContent = Math.max(1, ...contentItems.map((item) => item.value));
   const cards = [
     { label: "Total submissions", value: stats.totalSubmissions, icon: FileText, color: "#7441e8", to: "/admin/submissions" },
-    { label: "Awaiting review", value: stats.newSubmissions, icon: Activity, color: "#0eaa8a", to: "/admin/submissions" },
     { label: "Active announcements", value: stats.activeAnnouncements, icon: Megaphone, color: "#fa8756", to: "/admin/announcements" },
     { label: "Active Amrut Vargs", value: stats.activeVargs, icon: MapPin, color: "#ec4c76", to: "/admin/vargs", exportCsv: true },
   ];
@@ -281,7 +280,7 @@ function ContentDashboard() {
 
       {error && <div className="dash-error" role="alert">{error}<button className="a-btn a-btn-ghost a-btn-sm" onClick={loadDashboard}>Try again</button></div>}
 
-      <div className="a-stat-grid dash-stat-grid">
+      <div className="a-stat-grid dash-stat-grid dash-stat-grid--3">
         {cards.map((card) => {
           const Icon = card.icon;
           const body = <>

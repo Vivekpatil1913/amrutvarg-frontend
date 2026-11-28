@@ -31,6 +31,11 @@ const FIELD_LABELS = {
   dateOfBirth: "Date of birth",
   bloodGroup: "Blood group",
   whatsappNumber: "WhatsApp number",
+  contactNumber: "Student / guardian contact number",
+  casteId: "Category / caste (master id)",
+  casteNameMr: "Category / caste (Marathi)",
+  casteNameEn: "Category / caste (English)",
+  otherCasteName: "Other caste (as typed)",
   email: "Email",
   standard: "Standard",
   academicYear: "Academic year",
@@ -82,8 +87,8 @@ const FIELD_LABELS = {
 const GROUPS = {
   participant: [
     { title: "Registration", keys: ["amrutVargId", "category", "course", "standard", "academicYear", "semester", "rollNumber", "education"] },
-    { title: "Personal details", keys: ["name", "gender", "dateOfBirth", "bloodGroup", "parentGuardianName"] },
-    { title: "Contact", keys: ["mobile", "whatsappNumber", "email", "address", "cityTaluka", "district", "pinCode"] },
+    { title: "Personal details", keys: ["name", "gender", "dateOfBirth", "bloodGroup", "parentGuardianName", "casteNameMr", "casteNameEn", "otherCasteName", "casteId"] },
+    { title: "Contact", keys: ["contactNumber", "mobile", "whatsappNumber", "email", "address", "cityTaluka", "district", "pinCode"] },
     { title: "Background", keys: ["languagesKnown", "otherLanguage", "skills"] },
     { title: "Emergency contact", keys: ["emergencyContactName", "emergencyContactRelationship", "emergencyContactPhone"] },
     { title: "Declaration", keys: ["declarationAccepted"] },

@@ -10,8 +10,6 @@ import { useToast } from "../components/ui/Toast.jsx";
 import { errorMessage } from "../lib/errors.js";
 
 const FORM_TYPES = ["", "participant", "organizer", "leader"];
-const STATUSES = ["", "new", "reviewed", "actioned", "archived"];
-const STATUS_TONE = { new: "info", reviewed: "ok", actioned: "accent", archived: "neutral" };
 
 export default function Submissions() {
   const navigate = useNavigate();
@@ -22,15 +20,14 @@ export default function Submissions() {
   const [params] = useSearchParams();
   // Dashboard tiles link here pre-filtered, e.g. ?form_type=participant.
   const [formType, setFormType] = useState(() => (FORM_TYPES.includes(params.get("form_type")) ? params.get("form_type") : ""));
-  const [status, setStatus] = useState("");
   const [confirmId, setConfirmId] = useState(null);
   const debouncedSearch = useDebounce(search);
   const { mutate, loading: saving } = useMutation();
 
   const { data, meta, loading, error, refetch } = useList(
     "/admin/submissions",
-    { page, limit, search: debouncedSearch, form_type: formType, status },
-    [page, limit, debouncedSearch, formType, status]
+    { page, limit, search: debouncedSearch, form_type: formType },
+    [page, limit, debouncedSearch, formType]
   );
 
   async function handleDelete() {
@@ -49,7 +46,6 @@ export default function Submissions() {
   const columns = [
     { key: "form_type", label: "Form", render: (v) => <Badge tone="neutral">{v}</Badge> },
     { key: "submitter_name", label: "Name", render: (v) => <span className="td-bold">{v || "—"}</span> },
-    { key: "status", label: "Status", render: (v) => <Badge tone={STATUS_TONE[v] || "neutral"}>{v}</Badge> },
     { key: "submitted_at", label: "Submitted", render: (v) => new Date(v).toLocaleDateString("en-IN") + " " + new Date(v).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) },
   ];
 
@@ -62,10 +58,6 @@ export default function Submissions() {
       <select className="a-select" value={formType} onChange={(e) => { setFormType(e.target.value); setPage(1); }}>
         <option value="">All forms</option>
         {FORM_TYPES.slice(1).map((t) => <option key={t} value={t}>{t}</option>)}
-      </select>
-      <select className="a-select" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-        <option value="">All statuses</option>
-        {STATUSES.slice(1).map((s) => <option key={s} value={s}>{s}</option>)}
       </select>
     </>
   );

@@ -55,6 +55,7 @@ const YashogathaView = lazy(() => import('./admin/pages/YashogathaView.jsx'));
 const FormsAdmin = lazy(() => import('./admin/pages/Forms.jsx'));
 const Masters = lazy(() => import('./admin/pages/Masters.jsx'));
 const MasterForm = lazy(() => import('./admin/pages/MasterForm.jsx'));
+const CasteMaster = lazy(() => import('./admin/pages/CasteMaster.jsx'));
 const Announcements = lazy(() => import('./admin/pages/Announcements.jsx'));
 const AnnouncementForm = lazy(() => import('./admin/pages/AnnouncementForm.jsx'));
 const VargsList = lazy(() => import('./admin/pages/VargsList.jsx'));
@@ -169,6 +170,8 @@ function AdminRoutes() {
           <Route path="/admin/masters/vibhags" element={<Masters master="vibhags" />} />
           <Route path="/admin/masters/districts" element={<Masters master="districts" />} />
           <Route path="/admin/masters/talukas" element={<Masters master="talukas" />} />
+          {/* Caste Master adds and edits in a dialog, so it needs no :master/new page. */}
+          <Route path="/admin/masters/castes" element={<CasteMaster />} />
           {/* Add and edit are pages of their own, not dialogs over the list. */}
           <Route path="/admin/masters/:master/new" element={<MasterForm />} />
           <Route path="/admin/masters/:master/:id/edit" element={<MasterForm />} />

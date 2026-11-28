@@ -37,9 +37,10 @@ const INITIAL = {
 };
 
 // The PRD's rule for the Pramukh's contact number: exactly ten digits.
-const isTenDigits = (v) => /^[0-9]{10}$/.test(v.trim());
+// वर्गप्रमुखाचा संपर्क क्रमांक: a 10-digit Indian mobile number (first digit 6–9).
+const isTenDigits = (v) => /^[6-9][0-9]{9}$/.test(v.trim());
 
-const REQUIRED = ['division_id', 'district_id', 'taluka', 'institution_name', 'incharge_name', 'participant_count', 'frequency'];
+const REQUIRED = ['division_id', 'district_id', 'taluka', 'institution_name', 'incharge_name', 'incharge_mobile', 'participant_count', 'frequency'];
 
 const validate = (v, t) => {
   const p = t.vargPortal.errors;
@@ -244,7 +245,7 @@ export default function ActivityReportForm({ onRecorded = () => {}, onClose, onS
             placeholder={t.organizer.mobilePlaceholder}
             onChange={(e) => setValue('incharge_mobile', e.target.value.replace(/\D/g, ''))}
           />,
-          { labelKey: 'inchargeMobile', optional: true, hint: p.optional })}
+          { labelKey: 'inchargeMobile' })}
         {field('participant_count', 'avp-count',
           <input {...bind('participant_count', 'avp-count')} type="number" inputMode="numeric" min={1} max={100000} step={1} />,
           { labelKey: 'participants' })}

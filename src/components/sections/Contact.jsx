@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../Icon';
 import { DIRECTORY_PATH } from '../layout/Header';
 import Mandala from '../Mandala';
+import DistrictCallModal from '../DistrictCallModal';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { OFFICIAL_LINKS, STATE_COORDINATOR_PHONE } from '../../i18n/translations';
 import { copyText } from '../../services/clipboard';
@@ -48,6 +49,8 @@ export default function Contact({ onOrganizer, onFindVarg }) {
       }));
   const [intent, setIntent] = useState('start');
   const [copied, setCopied] = useState(false);
+  // 'कॉल करा' opens the district officer directory (DistrictCallModal).
+  const [callOpen, setCallOpen] = useState(false);
   const tabRefs = useRef({});
   const baseId = useId();
   const timer = useRef(0);
@@ -85,10 +88,10 @@ export default function Contact({ onOrganizer, onFindVarg }) {
             <Icon name="userPlus" size={16} />
             {t.organizer.title}
           </button>
-          <a className="btn btn--ghost" href={`tel:${STATE_COORDINATOR_PHONE}`}>
+          <button type="button" className="btn btn--ghost" onClick={() => setCallOpen(true)} aria-haspopup="dialog">
             <Icon name="phone" size={16} />
             {c.call}
-          </a>
+          </button>
         </div>
       </>
     ),
@@ -174,10 +177,10 @@ export default function Contact({ onOrganizer, onFindVarg }) {
             </div>
 
             <div className="line__actions">
-              <a className="line__btn line__btn--solid" href={`tel:${STATE_COORDINATOR_PHONE}`}>
+              <button type="button" className="line__btn line__btn--solid" onClick={() => setCallOpen(true)} aria-haspopup="dialog">
                 <Icon name="phone" size={15} />
                 {c.call}
-              </a>
+              </button>
               <button type="button" className={`line__btn${copied ? ' is-done' : ''}`} onClick={onCopy}>
                 <Icon name={copied ? 'check' : 'file'} size={15} />
                 {copied ? c.copied : c.copy}
@@ -239,6 +242,7 @@ export default function Contact({ onOrganizer, onFindVarg }) {
           </div>
         </div>
       </div>
+      <DistrictCallModal open={callOpen} onClose={() => setCallOpen(false)} />
     </section>
   );
 }

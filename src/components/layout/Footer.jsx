@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../Icon';
 import Mandala from '../Mandala';
+import DistrictCallModal from '../DistrictCallModal';
 import logo from '../../assets/amrut-logo.png';
 import { GRIEVANCE_PATH, NAV_ITEMS, useSectionNav } from './Header';
 import { MELAWA_PATH } from '../MelawaTicker';
@@ -23,6 +25,7 @@ export default function Footer() {
   const { t, lang } = useLanguage();
   const goTo = useSectionNav();
   const cms = useFooter();
+  const [callOpen, setCallOpen] = useState(false);
 
   const official = cms
     ? cms.links.map((l) => ({ href: l.url, label: pick(l, 'title', lang) }))
@@ -110,6 +113,10 @@ export default function Footer() {
             <Icon name="phone" size={18} />
             {STATE_COORDINATOR_PHONE}
           </a>
+          <button type="button" className="btn btn--primary btn--sm footer__call" onClick={() => setCallOpen(true)} aria-haspopup="dialog">
+            <Icon name="phone" size={16} />
+            {t.contact.call}
+          </button>
 
           {social.length ? (
             <div className="footer__social-wrap">
@@ -145,6 +152,7 @@ export default function Footer() {
           <Icon name="arrowUp" size={16} />
         </button>
       </div>
+      <DistrictCallModal open={callOpen} onClose={() => setCallOpen(false)} />
     </footer>
   );
 }

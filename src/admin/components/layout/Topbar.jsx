@@ -23,6 +23,7 @@ const ROUTE_LABELS = {
   "/admin/masters/vibhags": ["Master Management", "Vibhag Master"],
   "/admin/masters/districts": ["Master Management", "District Master"],
   "/admin/masters/talukas": ["Master Management", "Taluka Master"],
+  "/admin/masters/castes": ["Master Management", "Caste Master"],
   "/admin/announcements": ["Content", "Announcements"],
   "/admin/stories": ["Content", "Yashogatha Stories"],
   "/admin/vargs": ["Website", "Amrut Varg Section"],

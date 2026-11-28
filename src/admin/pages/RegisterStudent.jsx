@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GraduationCap } from "lucide-react";
 import { api } from "../api/client.js";
@@ -12,7 +12,12 @@ import { errorMessage } from "../lib/errors.js";
 // already confines to the officer's jurisdiction, and the server checks the
 // varg again on save. Same fields and rules as the public school-student form.
 
-const EMPTY = { amrutVargId: "", name: "", gender: "", dateOfBirth: "", standard: "", parentGuardianName: "" };
+const EMPTY = {
+  amrutVargId: "", name: "", gender: "", dateOfBirth: "", standard: "", parentGuardianName: "",
+  contactNumber: "", casteId: "", otherCasteName: "",
+};
+const OTHER_CASTE = "OTHER";
+const MOBILE = /^[6-9]\d{9}$/;
 
 export default function RegisterStudent() {
   const navigate = useNavigate();
@@ -23,6 +28,10 @@ export default function RegisterStudent() {
   const [count, setCount] = useState(0);
   const { data: vargs } = useList("/admin/vargs", { limit: 100, status: "PUBLISHED" }, []);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  const [castes, setCastes] = useState([]);
+  useEffect(() => {
+    api.get("/public/castes").then((res) => setCastes(res.data || [])).catch(() => setCastes([]));
+  }, []);
 
   async function save(e) {
     e.preventDefault();
@@ -34,6 +43,9 @@ export default function RegisterStudent() {
     else if (new Date(form.dateOfBirth) >= new Date(new Date().toDateString())) local.dateOfBirth = "Must be in the past";
     if (!form.standard) local.standard = "Required";
     if (!form.parentGuardianName.trim()) local.parentGuardianName = "Required";
+    if (form.contactNumber.trim() && !MOBILE.test(form.contactNumber.trim())) local.contactNumber = "Enter a valid 10-digit mobile number";
+    if (!form.casteId) local.casteId = "Required";
+    else if (form.casteId === OTHER_CASTE && !form.otherCasteName.trim()) local.otherCasteName = "Enter the caste name";
     setErrors(local);
     if (Object.keys(local).length) return;
     setSaving(true);
@@ -43,6 +55,9 @@ export default function RegisterStudent() {
         amrutVargId: Number(form.amrutVargId),
         name: form.name.trim(),
         parentGuardianName: form.parentGuardianName.trim(),
+        contactNumber: form.contactNumber.trim() || null,
+        casteId: form.casteId === OTHER_CASTE ? OTHER_CASTE : Number(form.casteId),
+        otherCasteName: form.casteId === OTHER_CASTE ? form.otherCasteName.trim() : undefined,
         course: "SCHOOL_STUDENT",
         declarationAccepted: true,
       });
@@ -90,6 +105,23 @@ export default function RegisterStudent() {
                 {Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={String(i + 1)}>{i + 1}</option>)}
               </select>
             </Field>
+            <Field label="Student / guardian contact number" error={errors.contactNumber} hint="Optional">
+              <input className="a-input" type="tel" inputMode="numeric" maxLength={10} value={form.contactNumber}
+                     onChange={(e) => set({ contactNumber: e.target.value.replace(/\D/g, "") })} />
+            </Field>
+            <Field label="Category / caste (प्रवर्ग / जात)" required error={errors.casteId}>
+              <select className="a-input" value={form.casteId}
+                      onChange={(e) => set({ casteId: e.target.value, otherCasteName: e.target.value === OTHER_CASTE ? form.otherCasteName : "" })}>
+                <option value="">Select…</option>
+                {castes.map((c) => <option key={c.id} value={String(c.id)}>{c.caste_name_mr} / {c.caste_name_en}</option>)}
+                <option value={OTHER_CASTE}>इतर / Other</option>
+              </select>
+            </Field>
+            {form.casteId === OTHER_CASTE && (
+              <Field label="Other caste name" required error={errors.otherCasteName}>
+                <input className="a-input" maxLength={120} value={form.otherCasteName} onChange={(e) => set({ otherCasteName: e.target.value })} />
+              </Field>
+            )}
           </div>
           <button className="a-btn a-btn-primary" type="submit" disabled={saving}><GraduationCap size={15} /> {saving ? "Registering…" : "Register student"}</button>
         </Section>
