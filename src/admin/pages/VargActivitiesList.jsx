@@ -8,6 +8,7 @@ import { Badge } from "../components/ui/Badge.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
 import VargActivityImport from "../components/VargActivityImport.jsx";
 import VargActivityPhotos from "../components/VargActivityPhotos.jsx";
+import EntrySourceBadge, { EntrySourceFilter } from "../components/EntrySourceBadge.jsx";
 import { errorMessage } from "../lib/errors.js";
 import { fmtStamp } from "../lib/roles.js";
 import { useMaster } from "../../data/useMasters.js";
@@ -45,6 +46,7 @@ export default function VargActivitiesList() {
   const [districtId, setDistrictId] = useState("");
   const [frequency, setFrequency] = useState("");
   const [photoStatus, setPhotoStatus] = useState("");
+  const [entrySource, setEntrySource] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [confirmId, setConfirmId] = useState(null);
   const [exporting, setExporting] = useState(false);
@@ -56,11 +58,11 @@ export default function VargActivitiesList() {
   const divisions = useMaster("vibhags");
   const districts = useMaster("districts", "vibhag_id", divisionId ? Number(divisionId) : null);
 
-  const filters = { search: debounced, division_id: divisionId, district_id: districtId, frequency, photo_status: photoStatus };
+  const filters = { search: debounced, division_id: divisionId, district_id: districtId, frequency, photo_status: photoStatus, entry_source: entrySource };
   const { data, meta, loading, error, refetch } = useList(
     "/admin/varg-activities",
     { page, limit, ...filters },
-    [page, limit, debounced, divisionId, districtId, frequency, photoStatus]
+    [page, limit, debounced, divisionId, districtId, frequency, photoStatus, entrySource]
   );
   // useList keeps only data and meta; the filtered totals are read alongside.
   const [summary, setSummary] = useState(null);
@@ -149,11 +151,11 @@ export default function VargActivitiesList() {
     { key: "is_active", label: "Public", render: (v) => (v ? <Badge tone="ok">Shown</Badge> : <Badge tone="neutral">Hidden</Badge>) },
     {
       key: "created_at",
-      label: "Submitted",
+      label: "Submitted / Source",
       render: (v, row) => (
-        <span>
-          {fmtStamp(v)}
-          {row.source === "import" ? <span className="a-text-muted a-text-xs" style={{ display: "block" }}>Excel import</span> : null}
+        <span className="av-submitted">
+          <span>{fmtStamp(v)}</span>
+          <EntrySourceBadge imported={row.is_imported} />
         </span>
       ),
     },
@@ -162,7 +164,7 @@ export default function VargActivitiesList() {
   const hasPhotos = (row) => Array.isArray(row.photos) && row.photos.length > 0;
 
   const reset = (fn) => (e) => { fn(e.target.value); setPage(1); };
-  const activeFilters = [divisionId, districtId, frequency, photoStatus].filter(Boolean).length;
+  const activeFilters = [divisionId, districtId, frequency, photoStatus, entrySource].filter(Boolean).length;
 
   // On a phone the filters fold away behind one button, so the records are not
   // pushed off the screen; its count keeps a folded filter from going unseen.
@@ -199,6 +201,7 @@ export default function VargActivitiesList() {
           <option value="pending">Photo pending</option>
           <option value="added">Has photos</option>
         </select>
+        <EntrySourceFilter value={entrySource} onChange={(v) => { setEntrySource(v); setPage(1); }} />
       </div>
       <div className="a-toolbar-right av-toolbar-actions">
         <a className="a-btn a-btn-secondary" href="/amrut-varg" target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /> Public page</a>

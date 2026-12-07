@@ -28,45 +28,12 @@ export const IMPORT_COLUMNS = [
   { key: "division", label: "Division", required: true },
   { key: "district", label: "District", required: true },
   { key: "taluka", label: "Taluka", required: true },
-  { key: "institution_name", label: "School / Institution", required: true },
-  { key: "incharge_name", label: "Pramukh (In-charge)", required: true },
-  { key: "incharge_mobile", label: "Contact number", required: false },
-  { key: "participant_count", label: "Students", required: true },
-  { key: "frequency", label: "Frequency", required: true },
+  { key: "institution_name", label: "School / Institute / Location", required: true },
+  { key: "incharge_name", label: "AMRUT Varg Head", required: true },
+  { key: "incharge_mobile", label: "Varg Head Contact Number", required: true },
+  { key: "participant_count", label: "Student / Participant Count", required: true },
+  { key: "frequency", label: "Frequency (दैनिक / साप्ताहिक / मासिक)", required: true },
   { key: "description", label: "Description", required: false },
 ];
 
 export const columnLabel = (key) => IMPORT_COLUMNS.find((c) => c.key === key)?.label ?? key;
-
-// One CSV cell, quoted where needed and never readable as a formula — the
-// same rule as the server's export.
-function csvCell(value) {
-  let s = value == null ? "" : String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[",\r\n]/.test(s) || s !== s.trim() ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-// The rows that failed, with their reasons, as a CSV to correct the sheet
-// from. A BOM leads so Excel reads the Marathi names.
-export function importErrorReport(rows) {
-  const header = ["Sheet row", ...IMPORT_COLUMNS.map((c) => c.label), "Problems"];
-  const body = rows
-    .filter((r) => r.errors.length)
-    .map((r) => [
-      r.row,
-      ...IMPORT_COLUMNS.map((c) => r.values[c.key]),
-      r.errors.map((e) => `${columnLabel(e.field)}: ${e.message}`).join(" | "),
-    ]);
-  return `﻿${[header, ...body].map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
-}
-
-export function saveText(text, name, type = "text/csv;charset=utf-8") {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}

@@ -11,6 +11,7 @@ import { isStateRole } from "../lib/roles.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { errorMessage } from "../lib/errors.js";
 import { useGeo } from "../components/ui/GeoSelect.jsx";
+import EntrySourceBadge, { EntrySourceFilter } from "../components/EntrySourceBadge.jsx";
 
 // Every Amrut Varg, one row each.
 //
@@ -44,6 +45,7 @@ export default function VargsList() {
   const [confirmId, setConfirmId] = useState(null);
   const [status, setStatus] = useState("");
   const [source, setSource] = useState("");
+  const [entrySource, setEntrySource] = useState("");
   const [moderating, setModerating] = useState(null); // { row, action }
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState("");
@@ -59,8 +61,8 @@ export default function VargsList() {
 
   const { data, meta, loading, error, refetch } = useList(
     "/admin/vargs",
-    { page, limit, search: debouncedSearch, vibhag, status, source },
-    [page, limit, debouncedSearch, vibhag, status, source]
+    { page, limit, search: debouncedSearch, vibhag, status, source, entry_source: entrySource },
+    [page, limit, debouncedSearch, vibhag, status, source, entrySource]
   );
 
   function startModeration(row, action) {
@@ -158,6 +160,7 @@ export default function VargsList() {
         </>
       ),
     },
+    { key: "is_imported", label: "Entry Source", render: (v) => <EntrySourceBadge imported={v} /> },
     {
       key: "is_active", label: "Active",
       render: (v, row) => <Switch on={v} onToggle={() => toggleActive(row)} />,
@@ -188,6 +191,7 @@ export default function VargsList() {
         <option value="activity">From Amrut Varg activity reports</option>
         <option value="admin">Added by staff</option>
       </select>
+      <EntrySourceFilter value={entrySource} onChange={(v) => { setEntrySource(v); setPage(1); }} />
       <div className="a-toolbar-right">
         {state && (
           <button className="a-btn a-btn-ghost" onClick={() => navigate("/admin/vargs/settings")}>

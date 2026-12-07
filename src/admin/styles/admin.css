@@ -3025,3 +3025,24 @@
 @media (max-width: 359px) {
   .av-activities .av-filters.is-open { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ── Excel import summary report ───────────────────────────── */
+.av-import-report-box { display: flex; flex-direction: column; gap: 10px; }
+.av-import-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.av-import-stats .a-stat-label, .av-import-stats .a-stat-value { display: block; }
+.av-import-stats .a-stat-value { font-size: 1.35rem; line-height: 1.2; margin-top: 0.35rem; }
+.av-import-stats .a-stat-tile { padding: 0.75rem 0.9rem; }
+.av-stat-ok .a-stat-value { color: var(--a-ok); }
+.av-stat-warn .a-stat-value { color: var(--a-warn); }
+.av-stat-bad .a-stat-value { color: var(--a-bad); }
+.av-import-report-box .av-import-report { align-self: flex-start; }
+@media (max-width: 640px) { .av-import-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.av-import-declaration { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--a-line-strong); border-radius: 10px; background: var(--a-canvas-subtle); cursor: pointer; }
+.av-import-declaration.is-checked { border-color: var(--a-ok); background: var(--a-ok-soft); }
+.av-import-declaration input { margin-top: 3px; }
+.av-import-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.av-import-type { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--a-line-strong); border-radius: 10px; cursor: pointer; }
+.av-import-type.is-selected { border-color: var(--a-accent); box-shadow: 0 0 0 2px var(--a-accent-soft); }
+.av-import-type-head { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+@media (max-width: 640px) { .av-import-types { grid-template-columns: 1fr; } }
+.av-submitted { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }

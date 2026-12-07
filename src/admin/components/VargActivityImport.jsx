@@ -5,7 +5,8 @@ import { Badge } from "./ui/Badge.jsx";
 import { useToast } from "./ui/Toast.jsx";
 import { api } from "../api/client.js";
 import { errorMessage } from "../lib/errors.js";
-import { IMPORT, IMPORT_COLUMNS, columnLabel, importErrorReport, saveText } from "../lib/vargActivities.js";
+import ImportSummary from "./ImportSummary.jsx";
+import { IMPORT, IMPORT_COLUMNS, columnLabel } from "../lib/vargActivities.js";
 
 // Bulk import of Amrut Varg activity records from an Excel sheet, in three
 // steps:
@@ -21,7 +22,7 @@ const NUMBER = new Intl.NumberFormat("en-IN");
 const ENDPOINT = "/admin/varg-activities/import";
 
 const mb = (bytes) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-const reportName = (file) => `${file.replace(/\.xlsx$/i, "")}-errors.csv`;
+const REPORT = { title: "अमृत वर्ग कार्य अहवाल — Excel import", columns: IMPORT_COLUMNS.map(({ key, label }) => ({ key, label })) };
 
 function sheetProblem(file) {
   if (!file.name.toLowerCase().endsWith(IMPORT.ext)) {
@@ -69,7 +70,16 @@ function RowsTable({ rows }) {
               <td data-label="Pramukh"><span className="av-pramukh-name">{r.values.incharge_name || "—"}</span></td>
               <td data-label="Students">{r.values.participant_count || "—"}</td>
               <td data-label="Frequency">{r.values.frequency || "—"}</td>
-              <td className="av-import-status">{r.errors.length ? <RowErrors errors={r.errors} /> : <Badge tone="ok">Ready</Badge>}</td>
+              <td className="av-import-status">
+                {!r.errors.length ? <Badge tone="ok">Ready</Badge> : (
+                  <>
+                    <Badge tone={r.errors.every((e) => e.kind === "duplicate") ? "warn" : "bad"}>
+                      {r.errors.every((e) => e.kind === "duplicate") ? "Duplicate" : "Error"}
+                    </Badge>
+                    <RowErrors errors={r.errors} />
+                  </>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -194,7 +204,7 @@ export default function VargActivityImport({ open, onClose, onImported, onShowPe
             </p>
           </div>
           <button type="button" className="a-btn a-btn-secondary a-btn-sm" onClick={downloadTemplate} disabled={busy === "template"}>
-            {busy === "template" ? spinner : <Download size={14} />} Template (.xlsx)
+            {busy === "template" ? spinner : <Download size={14} />} Download Sample Excel Template (.xlsx)
           </button>
         </li>
         <li>
@@ -273,12 +283,8 @@ export default function VargActivityImport({ open, onClose, onImported, onShowPe
     <div className="av-import">
       <div className="av-import-summary">
         <span className="av-import-file"><FileSpreadsheet size={16} aria-hidden="true" /> {preview.file} · sheet “{preview.sheet}”</span>
-        <span className="av-import-chips">
-          <Badge tone="neutral">{NUMBER.format(preview.summary.total)} rows</Badge>
-          <Badge tone="ok">{NUMBER.format(preview.summary.valid)} ready</Badge>
-          {preview.summary.invalid ? <Badge tone="bad">{NUMBER.format(preview.summary.invalid)} with errors</Badge> : null}
-        </span>
       </div>
+      <ImportSummary result={preview} {...REPORT} onError={(err) => toast.error(errorMessage(err, "Could not build the report"))} />
 
       {preview.summary.invalid ? (
         <div className="a-notice a-notice-warn">
@@ -289,10 +295,7 @@ export default function VargActivityImport({ open, onClose, onImported, onShowPe
                 ? `${NUMBER.format(preview.summary.invalid)} row${preview.summary.invalid === 1 ? "" : "s"} will be skipped`
                 : "No row can be imported yet"}
             </p>
-            <p>Fix them in the sheet and upload it again, or import the ready rows now and the rest in a later file.</p>
-            <button type="button" className="a-btn a-btn-ghost a-btn-sm av-import-report" onClick={() => saveText(importErrorReport(preview.rows), reportName(preview.file))}>
-              <Download size={14} /> Download error report (.csv)
-            </button>
+            <p>Duplicates and rows with errors are never saved. Fix them in the sheet and upload it again, or import the ready rows now.</p>
           </div>
         </div>
       ) : (
@@ -318,12 +321,13 @@ export default function VargActivityImport({ open, onClose, onImported, onShowPe
   const skippedRows = result ? result.rows.filter((r) => r.errors.length) : [];
   const doneBody = result && (
     <div className="av-import">
+      <ImportSummary result={result} done {...REPORT} onError={(err) => toast.error(errorMessage(err, "Could not build the report"))} />
       {result.imported ? (
         <div className="a-notice a-notice-ok">
           <CheckCircle2 size={18} aria-hidden="true" />
           <div className="a-notice-body">
-            <p className="a-notice-title">{NUMBER.format(result.imported)} record{result.imported === 1 ? "" : "s"} imported</p>
-            <p>They are hidden from the public site until a photograph is added. Use “Add photos” on each record in the list.</p>
+            <p className="a-notice-title">{NUMBER.format(result.imported)} record{result.imported === 1 ? "" : "s"} imported as “Bulk Imported”</p>
+            <p>They are hidden from the public site until a photograph is added. Use “Photos” on each record in the list.</p>
           </div>
         </div>
       ) : (
@@ -331,17 +335,14 @@ export default function VargActivityImport({ open, onClose, onImported, onShowPe
           <AlertTriangle size={18} aria-hidden="true" />
           <div className="a-notice-body">
             <p className="a-notice-title">Nothing was imported</p>
-            <p>No row passed the checks — the sheet may have changed, or the schools were recorded meanwhile.</p>
+            <p>No row passed the checks — the sheet may have changed, or the records were added meanwhile.</p>
           </div>
         </div>
       )}
       {skippedRows.length ? (
         <>
           <div className="av-import-summary">
-            <strong>{NUMBER.format(skippedRows.length)} row{skippedRows.length === 1 ? "" : "s"} skipped</strong>
-            <button type="button" className="a-btn a-btn-ghost a-btn-sm" onClick={() => saveText(importErrorReport(result.rows), reportName(result.file))}>
-              <Download size={14} /> Error report (.csv)
-            </button>
+            <strong>{NUMBER.format(skippedRows.length)} row{skippedRows.length === 1 ? "" : "s"} not imported</strong>
           </div>
           <RowsTable rows={skippedRows} />
         </>
