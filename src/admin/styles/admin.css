@@ -3046,3 +3046,9 @@
 .av-import-type-head { display: flex; gap: 8px; align-items: center; font-weight: 600; }
 @media (max-width: 640px) { .av-import-types { grid-template-columns: 1fr; } }
 .av-submitted { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+/* A manager's division / district, fixed in the activity form and import. */
+.av-locked { display: inline-flex; align-items: center; gap: 0.3rem; }
+.av-lock-note .a-notice-body { flex: 1 1 0; min-width: 0; }
+.av-lock-note > svg { flex-shrink: 0; margin-top: 0.15rem; }
+.av-activity-form { display: grid; gap: 1.125rem; }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, FileSpreadsheet, UploadCloud, CheckCircle2, AlertTriangle, X, ImagePlus } from "lucide-react";
+import { Download, FileSpreadsheet, UploadCloud, CheckCircle2, AlertTriangle, X, ImagePlus, Lock } from "lucide-react";
 import { Modal } from "./ui/Modal.jsx";
 import { Badge } from "./ui/Badge.jsx";
 import { useToast } from "./ui/Toast.jsx";
@@ -7,6 +7,34 @@ import { api } from "../api/client.js";
 import { errorMessage } from "../lib/errors.js";
 import ImportSummary from "./ImportSummary.jsx";
 import { IMPORT, IMPORT_COLUMNS, columnLabel } from "../lib/vargActivities.js";
+import { lockedPlace } from "../lib/roles.js";
+import { useAdminAuth } from "../context/AdminAuthContext.jsx";
+import { useMaster } from "../../data/useMasters.js";
+
+// A district manager imports into their own district only: the CMS reads a
+// blank Division or District cell as theirs and refuses any other district.
+function JurisdictionLock() {
+  const { user } = useAdminAuth();
+  const lock = lockedPlace(user);
+  const divisions = useMaster("vibhags");
+  const districts = useMaster("districts", "vibhag_id", lock.divisionId ? Number(lock.divisionId) : null);
+  if (!lock.district) return null;
+  const name = (list, id) => {
+    const r = list.find((x) => String(x.id) === id);
+    return r ? r.name_en || r.name_mr : "";
+  };
+  return (
+    <div className="a-notice a-notice-info av-lock-note">
+      <Lock size={16} aria-hidden="true" />
+      <div className="a-notice-body">
+        <p className="a-notice-title">
+          Importing into {[name(districts, lock.districtId), name(divisions, lock.divisionId)].filter(Boolean).join(", ") || "your district"}
+        </p>
+        <p>Rows are filed under your district. Division and District may be left blank; rows naming another district are skipped.</p>
+      </div>
+    </div>
+  );
+}
 
 // Bulk import of Amrut Varg activity records from an Excel sheet, in three
 // steps:
@@ -195,6 +223,7 @@ export default function VargActivityImport({ open, onClose, onImported, onShowPe
   // ── Step 1: choose ────────────────────────────────────────────────────────
   const chooseBody = (
     <div className="av-import">
+      <JurisdictionLock />
       <ol className="av-import-steps">
         <li>
           <div>

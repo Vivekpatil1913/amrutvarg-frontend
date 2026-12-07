@@ -10,7 +10,7 @@ import { isStateRole, roleLabel } from "../../lib/roles.js";
 // level; the CMS refuses it anyway, and this says so plainly instead of
 // loading a page that can only fail.
 const STAFF_PATHS = [
-  "/admin/dashboard", "/admin/grievances", "/admin/melawa", "/admin/vargs",
+  "/admin/dashboard", "/admin/grievances", "/admin/melawa", "/admin/vargs", "/admin/varg-activities",
   "/admin/register-student", "/admin/submissions", "/admin/profile",
 ];
 const staffMayOpen = (path) =>

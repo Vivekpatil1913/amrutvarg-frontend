@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Eye, EyeOff, Search, Trash2, ExternalLink, FileSpreadsheet, ImagePlus, SlidersHorizontal, Image as ImageIcon } from "lucide-react";
+import { Download, Eye, EyeOff, Search, Trash2, ExternalLink, FileSpreadsheet, ImagePlus, SlidersHorizontal, Image as ImageIcon, Pencil, Plus } from "lucide-react";
 import { useList, useMutation, useDebounce } from "../hooks/useApi.js";
 import { api, buildQuery } from "../api/client.js";
 import { DataTable } from "../components/ui/DataTable.jsx";
@@ -8,9 +8,11 @@ import { Badge } from "../components/ui/Badge.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
 import VargActivityImport from "../components/VargActivityImport.jsx";
 import VargActivityPhotos from "../components/VargActivityPhotos.jsx";
+import VargActivityForm from "../components/VargActivityForm.jsx";
+import { useAdminAuth } from "../context/AdminAuthContext.jsx";
 import EntrySourceBadge, { EntrySourceFilter } from "../components/EntrySourceBadge.jsx";
 import { errorMessage } from "../lib/errors.js";
-import { fmtStamp } from "../lib/roles.js";
+import { fmtStamp, lockedPlace } from "../lib/roles.js";
 import { useMaster } from "../../data/useMasters.js";
 import { mediaSrc } from "../../services/mediaUrl.js";
 import { ACTIVITY_PHOTO_MAX } from "../../services/vargActivities.js";
@@ -39,11 +41,15 @@ function PramukhName({ name, compact = false }) {
 
 export default function VargActivitiesList() {
   const toast = useToast();
+  const { user } = useAdminAuth();
+  // A district manager's list is their district, a division manager's their
+  // division: the filters start there and cannot be moved off it.
+  const lock = lockedPlace(user);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [search, setSearch] = useState("");
-  const [divisionId, setDivisionId] = useState("");
-  const [districtId, setDistrictId] = useState("");
+  const [divisionId, setDivisionId] = useState(lock.divisionId);
+  const [districtId, setDistrictId] = useState(lock.districtId);
   const [frequency, setFrequency] = useState("");
   const [photoStatus, setPhotoStatus] = useState("");
   const [entrySource, setEntrySource] = useState("");
@@ -52,6 +58,7 @@ export default function VargActivitiesList() {
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [photoRecord, setPhotoRecord] = useState(null);
+  const [editing, setEditing] = useState(null); // null closed, "new", or a record
   const debounced = useDebounce(search);
   const { mutate, loading: saving } = useMutation();
 
@@ -164,7 +171,7 @@ export default function VargActivitiesList() {
   const hasPhotos = (row) => Array.isArray(row.photos) && row.photos.length > 0;
 
   const reset = (fn) => (e) => { fn(e.target.value); setPage(1); };
-  const activeFilters = [divisionId, districtId, frequency, photoStatus, entrySource].filter(Boolean).length;
+  const activeFilters = [lock.division ? "" : divisionId, lock.district ? "" : districtId, frequency, photoStatus, entrySource].filter(Boolean).length;
 
   // On a phone the filters fold away behind one button, so the records are not
   // pushed off the screen; its count keeps a folded filter from going unseen.
@@ -184,12 +191,12 @@ export default function VargActivitiesList() {
         <SlidersHorizontal size={15} /> Filters{activeFilters ? ` (${activeFilters})` : ""}
       </button>
       <div id="av-filters" className={`av-filters${filtersOpen ? " is-open" : ""}`}>
-        <select className="a-select" aria-label="Division" value={divisionId} onChange={(e) => { setDivisionId(e.target.value); setDistrictId(""); setPage(1); }}>
-          <option value="">All divisions</option>
+        <select className="a-select" aria-label="Division" value={divisionId} disabled={lock.division} onChange={(e) => { setDivisionId(e.target.value); setDistrictId(""); setPage(1); }}>
+          {!lock.division && <option value="">All divisions</option>}
           {divisions.map((d) => <option key={d.id} value={d.id}>{d.name_en || d.name_mr}</option>)}
         </select>
-        <select className="a-select" aria-label="District" value={districtId} onChange={reset(setDistrictId)} disabled={!divisionId}>
-          <option value="">All districts</option>
+        <select className="a-select" aria-label="District" value={districtId} onChange={reset(setDistrictId)} disabled={lock.district || !divisionId}>
+          {!lock.district && <option value="">All districts</option>}
           {districts.map((d) => <option key={d.id} value={d.id}>{d.name_en || d.name_mr}</option>)}
         </select>
         <select className="a-select" aria-label="Frequency" value={frequency} onChange={reset(setFrequency)}>
@@ -207,6 +214,9 @@ export default function VargActivitiesList() {
         <a className="a-btn a-btn-secondary" href="/amrut-varg" target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /> Public page</a>
         <button className="a-btn a-btn-secondary" onClick={() => setImporting(true)}>
           <FileSpreadsheet size={15} /> Import Excel
+        </button>
+        <button className="a-btn a-btn-secondary" onClick={() => setEditing("new")}>
+          <Plus size={15} /> Add Activity
         </button>
         <button className="a-btn a-btn-primary" onClick={exportCsv} disabled={exporting}>
           <Download size={15} /> {exporting ? "Exporting…" : "Export to CSV"}
@@ -263,6 +273,9 @@ export default function VargActivitiesList() {
           toolbar={toolbar}
           actions={(row) => (
             <>
+              <button className="a-action-btn" onClick={() => setEditing(row)} title="Edit" aria-label="Edit">
+                <Pencil size={15} /><span className="av-action-text">Edit</span>
+              </button>
               {(row.photos?.length ?? 0) < ACTIVITY_PHOTO_MAX && (
                 <button className="a-action-btn" onClick={() => setPhotoRecord(row)} title="Add photos" aria-label="Add photos">
                   <ImagePlus size={15} /><span className="av-action-text">Photos</span>
@@ -295,6 +308,12 @@ export default function VargActivitiesList() {
         record={photoRecord}
         onClose={() => setPhotoRecord(null)}
         onSaved={() => { setPhotoRecord(null); refetch(); }}
+      />
+      <VargActivityForm
+        open={Boolean(editing)}
+        record={editing === "new" ? null : editing}
+        onClose={() => setEditing(null)}
+        onSaved={() => { setEditing(null); refetch(); }}
       />
       <ConfirmModal
         open={!!confirmId}

@@ -15,6 +15,19 @@ export const ASSIGNABLE_ROLES = ["state_coordinator", "division_manager", "distr
 
 export const isStateRole = (role) => STATE_ROLES.includes(role);
 
+// The division and district a manager's screens are fixed to, as strings
+// ready for a <select>: a district manager has both, a division manager the
+// division only, and state-level roles neither (empty strings).
+export function lockedPlace(user) {
+  if (user?.role === "district_manager") {
+    return { divisionId: user.vibhagId ? String(user.vibhagId) : "", districtId: user.districtId ? String(user.districtId) : "", division: true, district: true };
+  }
+  if (user?.role === "division_manager") {
+    return { divisionId: user.vibhagId ? String(user.vibhagId) : "", districtId: "", division: true, district: false };
+  }
+  return { divisionId: "", districtId: "", division: false, district: false };
+}
+
 export const roleLabel = (role) => ROLE_LABELS[role] || role || "Admin";
 
 // Grievance and SLA presentation shared by the list, the detail page and the
