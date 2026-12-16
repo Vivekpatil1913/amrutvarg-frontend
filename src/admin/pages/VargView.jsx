@@ -4,9 +4,11 @@ import { ArrowLeft, Pencil, ExternalLink } from "lucide-react";
 import { api } from "../api/client.js";
 import { Badge } from "../components/ui/Badge.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
+import { mediaSrc } from "../../services/mediaUrl.js";
 
 // Read-only view of one Amrut Varg, as it is stored.
 
+const CMS_API = import.meta.env.VITE_CMS_API || "http://localhost:4000/api/v1";
 const fmtStamp = (v) => (v ? new Date(v).toLocaleString("en-IN") : "—");
 
 function Section({ title, desc, children }) {
@@ -60,6 +62,8 @@ export default function VargView() {
 
   if (!varg) return null;
 
+  const photos = Array.isArray(varg.photos) ? varg.photos : [];
+
   return (
     <>
       <div className="a-detail-head">
@@ -109,13 +113,33 @@ export default function VargView() {
 
           <Section title="The class" desc="What the card on the website shows.">
             <div className="a-view-list">
-              <Line label="School / Location">
+              <Line label="School">
                 <span className="a-view-strong">{varg.school_name}</span>
               </Line>
+              <Line label="Location" empty={!varg.location_name}>{varg.location_name}</Line>
               <Line label="Varg name" empty={!varg.varg_name}>{varg.varg_name}</Line>
               <Line label="Coordinator" empty={!varg.coordinator_name}>{varg.coordinator_name}</Line>
+              <Line label="Coordinator contact" empty={!varg.coordinator_mobile}>
+                <a href={`tel:${varg.coordinator_mobile}`}>{varg.coordinator_mobile}</a>
+              </Line>
               <Line label="Enrolled">{varg.enrollment_count ?? 0}</Line>
             </div>
+          </Section>
+
+          <Section title="Photos" desc="Up to three, at least one required when the varg is saved from the form.">
+            {photos.length ? (
+              <ul className="av-photo-picks">
+                {photos.map((p) => (
+                  <li key={p.url}>
+                    <a href={mediaSrc(CMS_API, p.url)} target="_blank" rel="noopener noreferrer">
+                      <img src={mediaSrc(CMS_API, p.url)} alt={p.originalName || "Varg photo"} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="a-text-muted a-text-sm">No photos yet. Use Edit to add at least one.</p>
+            )}
           </Section>
         </div>
 

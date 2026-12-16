@@ -2837,6 +2837,23 @@
   border: none; background: var(--a-bad); color: #fff; display: grid; place-items: center; cursor: pointer;
 }
 
+/* A varg's students (Add / Edit varg page): upload / template / download
+   toolbar, the last upload's summary with its row-wise problems, and the
+   list itself, which scrolls on its own once it is long. */
+.av-students { margin-top: 1.25rem; }
+.av-students-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.5rem; }
+.av-students-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.av-students-result { margin: 1rem 0; padding: 0.875rem 1rem; border: 1px solid var(--a-line); border-radius: var(--a-radius-field); background: var(--a-canvas-subtle); display: grid; gap: 0.75rem; }
+.av-students-result-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; overflow-wrap: anywhere; }
+.av-students-stats { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.875rem; }
+.av-students-stats strong { font-size: 1.05rem; }
+.av-students-stats .is-ok strong { color: var(--a-ok); }
+.av-students-stats .is-warn strong { color: var(--a-warn); }
+.av-students-stats .is-bad strong { color: var(--a-bad); }
+.av-students-table { max-height: 30rem; overflow: auto; margin-top: 1rem; border: 1px solid var(--a-line); border-radius: var(--a-radius-field); }
+.av-students-table .a-table th { position: sticky; top: 0; z-index: 1; background: var(--a-canvas-subtle); }
+.av-students-table .a-table td { white-space: nowrap; }
+
 /* The list at every width: a label sits above its figure, a school above its
    location, and a disabled action looks disabled. */
 .av-summary .a-stat-label, .av-summary .a-stat-value { display: block; }
@@ -3052,3 +3069,220 @@
 .av-lock-note .a-notice-body { flex: 1 1 0; min-width: 0; }
 .av-lock-note > svg { flex-shrink: 0; margin-top: 0.15rem; }
 .av-activity-form { display: grid; gap: 1.125rem; }
+
+/* ── Dashboard analytics (.va) ─────────────────────────────────
+   Chart colours, checked with the dataviz palette validator against the
+   card surfaces (#ffffff light, #161e33 dark): the three registration
+   series clear colour-blind separation in both modes; orange and aqua sit
+   under 3:1 on white, so the legend, tooltip and table view carry every
+   value. The two vargs bars are one blue in two steps (all / active).
+   Status colours are the fixed good / warning / critical set and always
+   travel with an icon and a label. */
+.va {
+  --va-s1: #257de0; --va-s2: #f47230; --va-s3: #00b894;
+  --va-all: #84b9f3; --va-active: #2370cd; --va-one: #257de0;
+  --va-track: #cce3fd;
+  --va-good: #0aac23; --va-warn: #fbb315; --va-bad: #dc3c3d;
+  --va-good-ink: #0a7d1c; --va-warn-ink: #9a6200; --va-bad-ink: #c23233;
+  --va-grid: #e7ecf3; --va-base: #c2cad6;
+  --va-label: 12rem;
+}
+.admin-dark .va {
+  --va-s1: #338ced; --va-s2: #e76624; --va-s3: #00a888;
+  --va-all: #2370cd; --va-active: #84b9f3; --va-one: #338ced;
+  --va-track: #1b2f52;
+  --va-good-ink: #53c556; --va-warn-ink: #fbb315; --va-bad-ink: #f87171;
+  --va-grid: #24314d; --va-base: #3a4a6a;
+}
+.va-fill--all { --c: var(--va-all); }
+.va-fill--active { --c: var(--va-active); }
+.va-fill--one { --c: var(--va-one); }
+.va-s1 { --c: var(--va-s1); }
+.va-s2 { --c: var(--va-s2); }
+.va-s3 { --c: var(--va-s3); }
+.va-status--good { --c: var(--va-good); --ink: var(--va-good-ink); }
+.va-status--warn { --c: var(--va-warn); --ink: var(--va-warn-ink); }
+.va-status--bad { --c: var(--va-bad); --ink: var(--va-bad-ink); }
+
+/* Filters: one row above everything they scope. */
+.va-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; margin-bottom: 0.7rem; padding: 0.85rem 1rem; border: 1px solid var(--a-line); border-radius: var(--a-radius-card); background: var(--a-surface); box-shadow: var(--a-shadow-card); }
+.va-filter { display: flex; flex-direction: column; gap: 0.3rem; flex: 1 1 10.5rem; min-width: 10rem; max-width: 16rem; }
+.va-filter > span { color: var(--a-content-soft); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; }
+.va-filter--date { flex: 0 1 9.75rem; min-width: 9rem; }
+.va-filter--varg { flex: 1.4 1 14rem; max-width: 21rem; }
+.va-clear { align-self: flex-end; margin-bottom: 0.15rem; }
+
+.va-context { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0 0.15rem 0.9rem; }
+.va-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; font-size: 0.78rem; }
+.va-crumb { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--a-muted); }
+.va-crumb button { padding: 0.1rem 0.25rem; border: 0; border-radius: 0.3rem; background: none; color: var(--a-accent); font: inherit; font-weight: 650; cursor: pointer; }
+.va-crumb button:hover { text-decoration: underline; }
+.va-crumb [aria-current] { color: var(--a-content); font-weight: 700; }
+.va-note { display: flex; align-items: flex-start; gap: 0.35rem; max-width: 46rem; margin: 0; color: var(--a-content-soft); font-size: 0.7rem; line-height: 1.45; }
+.va-note svg { flex: none; margin-top: 0.15rem; }
+.va-error-actions { display: flex; gap: 0.4rem; }
+
+/* Refetch keeps the frame: the last figures stay, dimmed, until the new ones arrive. */
+.va-body { transition: opacity 0.15s ease; }
+.va-body.is-stale { opacity: 0.55; }
+
+/* Tiles */
+.va-tile-icon { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 0.6rem; }
+.va-tile-icon.is-blue { color: #2370cd; background: #e8f1fd; }
+.va-tile-icon.is-good { color: var(--va-good-ink); background: #e3f6e6; }
+.va-tile-icon.is-warn { color: var(--va-warn-ink); background: #fdf3dc; }
+.va-tile-icon.is-bad { color: var(--va-bad-ink); background: #fdeaea; }
+.admin-dark .va-tile-icon { background: var(--a-surface-hover); }
+.va-tile-value { display: block; margin-top: 0.4rem; color: var(--a-content); font-size: 1.6rem; font-weight: 650; line-height: 1.15; }
+.va-tile-sub { display: block; margin-top: 0.25rem; color: var(--a-content-soft); font-size: 0.7rem; line-height: 1.35; }
+
+/* Cards */
+.va-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.va-card { display: flex; flex-direction: column; }
+.va-card .dash-panel-header h2 { color: var(--a-content); }
+.va-card .dash-panel-header p { color: var(--a-content-soft); }
+.va-card-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem; }
+.va-compare-card { margin-bottom: 1rem; }
+.va-seg { display: inline-flex; overflow: hidden; border: 1px solid var(--a-line-strong); border-radius: 0.5rem; }
+.va-seg button { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.28rem 0.55rem; border: 0; background: var(--a-surface); color: var(--a-content-soft); font: inherit; font-size: 0.7rem; font-weight: 650; cursor: pointer; }
+.va-seg button + button { border-left: 1px solid var(--a-line-strong); }
+.va-seg button.is-on { background: var(--a-accent-soft); color: var(--a-accent); }
+.va-seg button:focus-visible { outline: 2px solid var(--a-accent); outline-offset: -2px; }
+
+/* Legend: a mark beside the name; the name stays in text colour. */
+.va-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: -0.15rem 0 0.65rem; color: var(--a-content-soft); font-size: 0.72rem; }
+.va-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.va-key { display: inline-block; flex: none; background: var(--c); }
+.va-key--box { width: 0.7rem; height: 0.7rem; border-radius: 0.15rem; }
+.va-key--line { width: 0.95rem; height: 2px; border-radius: 2px; }
+
+/* Tooltip */
+.va-tip { position: absolute; z-index: 5; display: grid; gap: 0.2rem; min-width: 11rem; max-width: 14rem; padding: 0.55rem 0.7rem; border-radius: 0.6rem; background: #17243a; color: #d7dfed; box-shadow: var(--a-shadow-pop); font-size: 0.72rem; pointer-events: none; }
+.va-tip-title { margin-bottom: 0.1rem; color: #fff; font-size: 0.75rem; font-weight: 700; }
+.va-tip-row { display: flex; align-items: center; gap: 0.45rem; }
+.va-tip-row b { min-width: 2.2rem; color: #fff; font-weight: 750; font-variant-numeric: tabular-nums; }
+.va-tip-hint { margin-top: 0.15rem; color: #a9b6ca; font-size: 0.66rem; font-style: normal; }
+
+/* Horizontal bars: ≤ 14px thick, 4px rounded end, square at the baseline,
+   2px between the bars of one row, value at the tip. */
+.va-hbar { position: relative; }
+.va-hbar-rows { position: relative; display: grid; gap: 0.1rem; }
+.va-hbar-grid { position: absolute; top: 0; bottom: 0; left: calc(0.35rem + var(--va-label) + 0.75rem); right: calc(0.35rem + 1rem + 0.75rem + 3rem); pointer-events: none; }
+.va-hbar-grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--va-grid); }
+.va-hbar-grid i:first-child { background: var(--va-base); }
+.va-hbar-row { position: relative; display: grid; grid-template-columns: var(--va-label) minmax(0, 1fr) 1rem; align-items: center; gap: 0.75rem; width: 100%; padding: 0.38rem 0.35rem; border: 0; border-radius: 0.5rem; background: none; color: inherit; font: inherit; text-align: left; }
+button.va-hbar-row { cursor: pointer; }
+.va-hbar-row.is-hot { background: color-mix(in srgb, var(--a-surface-hover) 70%, transparent); }
+.va-hbar-row.is-dim .va-hbar-bar { opacity: 0.45; }
+.va-hbar-row:focus-visible { outline: 2px solid var(--a-accent); outline-offset: 1px; }
+.va-hbar-name { overflow: hidden; color: var(--a-content); font-size: 0.76rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.va-hbar-name small { display: block; overflow: hidden; color: var(--a-muted); font-size: 0.66rem; font-weight: 500; text-overflow: ellipsis; }
+.va-hbar-plot { position: relative; z-index: 1; display: grid; gap: 2px; }
+.va-hbar-line { display: flex; align-items: center; gap: 0.35rem; width: calc(100% - 3rem); min-height: 10px; }
+.va-hbar-bar { flex: none; height: 10px; border-radius: 0 4px 4px 0; background: var(--c); transition: width 0.25s ease, opacity 0.15s ease; }
+.va-hbar-line:only-child .va-hbar-bar { height: 14px; }
+.va-hbar-value { flex: none; color: var(--a-content-soft); font-size: 0.68rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.va-hbar-go { color: var(--a-muted); }
+.va-hbar-axis { display: grid; grid-template-columns: var(--va-label) minmax(0, 1fr) 1rem; gap: 0.75rem; padding: 0.25rem 0.35rem 0; }
+.va-hbar-ticks { position: relative; height: 1rem; margin-right: 3rem; }
+.va-hbar-ticks span { position: absolute; transform: translateX(-50%); color: var(--a-muted); font-size: 0.66rem; font-variant-numeric: tabular-nums; }
+
+/* Lines: 2px, round joins; markers 8px with a surface ring. */
+.va-line { position: relative; }
+.va-line svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.va-line svg:focus-visible { outline: 2px solid var(--a-accent); outline-offset: 4px; border-radius: 0.4rem; }
+.va-axis-grid { stroke: var(--va-grid); stroke-width: 1; }
+.va-axis-base { stroke: var(--va-base); stroke-width: 1; }
+.va-axis-text { fill: var(--a-muted); font-family: inherit; font-size: 11px; font-variant-numeric: tabular-nums; }
+.va-axis-year { fill: var(--a-content-soft); font-weight: 600; }
+.va-crosshair { stroke: var(--a-content-soft); stroke-width: 1; }
+.va-stroke { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.va-dot { fill: var(--c); stroke: var(--a-surface); stroke-width: 2; }
+
+/* Status ring */
+.va-donut { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); align-items: center; gap: 1.1rem; margin: 0.2rem 0 1rem; }
+.va-donut svg { width: 100%; height: auto; }
+.va-donut-track { fill: none; stroke: var(--va-grid); stroke-width: 16; }
+.va-donut-seg { fill: none; stroke: var(--c); stroke-width: 16; transition: opacity 0.15s ease; }
+.va-donut-seg.is-dim { opacity: 0.35; }
+.va-donut-value { fill: var(--a-content); font-family: inherit; font-size: 24px; font-weight: 650; }
+.va-donut-caption { fill: var(--a-muted); font-family: inherit; font-size: 10px; }
+.va-status-list { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.va-status-list li { display: grid; grid-template-columns: 0.7rem 1rem minmax(0, 1fr) auto 2.6rem; align-items: center; gap: 0.45rem; padding: 0.25rem 0.3rem; border-radius: 0.4rem; color: var(--a-content); font-size: 0.75rem; transition: opacity 0.15s ease; }
+.va-status-list li.is-hot { background: var(--a-surface-hover); }
+.va-status-list li.is-dim { opacity: 0.55; }
+.va-status-icon { color: var(--ink); }
+.va-status-name small { display: block; color: var(--a-muted); font-size: 0.64rem; }
+.va-status-list strong { font-variant-numeric: tabular-nums; }
+.va-status-share { color: var(--a-content-soft); font-size: 0.7rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Meter: the track is a lighter step of the same blue. */
+.va-meter { margin-top: auto; padding-top: 0.9rem; border-top: 1px solid var(--a-line); }
+.va-meter-head { display: flex; justify-content: space-between; align-items: baseline; color: var(--a-content-soft); font-size: 0.75rem; }
+.va-meter-head strong { color: var(--a-content); font-size: 0.95rem; }
+.va-meter-head small { color: var(--a-muted); font-size: 0.7rem; font-weight: 500; }
+.va-meter-track { height: 8px; overflow: hidden; margin: 0.45rem 0 0.3rem; border-radius: 99px; background: var(--va-track); }
+.va-meter-track span { display: block; height: 100%; border-radius: inherit; background: var(--va-one); }
+.va-meter-note { color: var(--a-muted); font-size: 0.68rem; }
+
+/* Latest month */
+.va-month { display: flex; flex-direction: column; }
+.va-month-value { color: var(--a-content); font-size: 2.75rem; font-weight: 650; line-height: 1; letter-spacing: -0.02em; }
+.va-month-caption { margin-top: 0.3rem; color: var(--a-content-soft); font-size: 0.75rem; }
+.va-month-change { margin-top: 0.5rem; color: var(--a-content-soft); font-size: 0.72rem; }
+.va-month-list { display: grid; margin: 0.9rem 0 0; padding: 0; list-style: none; }
+.va-month-list li { display: flex; justify-content: space-between; align-items: center; padding: 0.42rem 0; border-top: 1px solid var(--a-line); color: var(--a-content); font-size: 0.75rem; }
+.va-month-list li span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.va-month-list li.is-status { color: var(--a-content-soft); }
+.va-month-list li:not(.is-status) + li.is-status { border-top-color: var(--a-line-strong); }
+.va-month-list strong { font-variant-numeric: tabular-nums; }
+
+/* Varg facts */
+.va-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1.2rem; margin: 0.3rem 0 0; }
+.va-facts dt { color: var(--a-muted); font-size: 0.68rem; font-weight: 600; }
+.va-facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0.15rem 0 0; color: var(--a-content); font-size: 0.85rem; }
+.va-facts small { color: var(--a-muted); font-size: 0.7rem; }
+.va-ok { color: var(--va-good-ink); }
+.va-bad { color: var(--va-bad-ink); }
+
+/* Comparison: every figure its own column, its bar scaled to that column. */
+.va-compare-scroll { overflow-x: auto; }
+.va-compare, .va-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.va-compare { min-width: 54rem; }
+.va-compare th, .va-compare td, .va-table th, .va-table td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--a-line); text-align: left; vertical-align: middle; }
+.va-compare thead th, .va-table thead th { color: var(--a-content-soft); font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
+.va-compare thead th button { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.va-compare thead th button:hover { color: var(--a-accent); }
+.va-compare-name { min-width: 12rem; max-width: 18rem; }
+.va-compare tbody th button, .va-compare-static { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.05rem; width: 100%; padding: 0 1.1rem 0 0; border: 0; background: none; color: var(--a-content); font: inherit; text-align: left; }
+.va-compare tbody th button { cursor: pointer; }
+.va-compare tbody th button > svg { position: absolute; top: 50%; right: 0; transform: translateY(-50%); color: var(--a-muted); }
+.va-compare tbody th button:hover > span { color: var(--a-accent); }
+.va-compare tbody th button:focus-visible { outline: 2px solid var(--a-accent); outline-offset: 2px; border-radius: 0.25rem; }
+.va-compare-name span { font-weight: 600; }
+.va-compare-name small { color: var(--a-muted); font-size: 0.66rem; font-weight: 500; }
+.va-compare tbody tr:hover { background: var(--a-surface-hover); }
+.va-compare tr.is-muted th, .va-compare tr.is-muted td { color: var(--a-content-soft); }
+.va-compare tr.is-muted .va-compare-static { color: var(--a-content-soft); }
+.va-compare tfoot th, .va-compare tfoot td { border-top: 1px solid var(--a-line-strong); border-bottom: 0; font-weight: 700; }
+.va-cell { display: grid; gap: 0.28rem; min-width: 4.5rem; }
+.va-cell-value { color: inherit; font-variant-numeric: tabular-nums; }
+.va-cell-track { height: 4px; overflow: hidden; border-radius: 99px; background: var(--va-track); }
+.va-cell-track span { display: block; height: 100%; border-radius: inherit; background: var(--va-one); }
+.va-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.va-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 1180px) {
+  .va-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .va { --va-label: 8.5rem; }
+  .va-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .va-filter, .va-filter--varg { max-width: none; }
+  .va-donut { grid-template-columns: 7.5rem minmax(0, 1fr); }
+  .va-seg button span { display: none; }
+  .va-facts { grid-template-columns: 1fr; }
+}
+.va + .dash-page { margin-top: 1.75rem; }
+.va-tile, .va-tile:hover { color: inherit; text-decoration: none; }
+.va-legend[hidden] { display: none; }

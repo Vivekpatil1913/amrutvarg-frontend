@@ -119,12 +119,17 @@ export default function VargsList() {
         const { data: d } = await api.get(`/admin/vargs/${row.id}`);
         await api.put(`/admin/vargs/${row.id}`, {
           ...d,
-          // Columns the write schema does not accept.
+          // Columns the write schema does not accept. Photos are left out on
+          // purpose: a JSON update that does not mention them keeps them as
+          // they are, so a listing with none can still be switched on or off.
           id: undefined, created_at: undefined, updated_at: undefined, deleted_at: undefined,
+          photos: undefined,
           // Nullable columns the schema expects as strings or ids.
           vibhag_en: d.vibhag_en || "", district_en: d.district_en || "",
           taluka: d.taluka || "", village: d.village || "",
+          location_name: d.location_name || "",
           varg_name: d.varg_name || "", coordinator_name: d.coordinator_name || "",
+          coordinator_mobile: d.coordinator_mobile || "",
           resource_url: d.resource_url || "",
           enrollment_count: d.enrollment_count || 0,
           display_order: d.display_order || 0,
@@ -146,7 +151,15 @@ export default function VargsList() {
         </>
       ),
     },
-    { key: "school_name", label: "School / Location", className: "td-truncate" },
+    {
+      key: "school_name", label: "School / Location", className: "td-truncate",
+      render: (v, row) => (
+        <>
+          {v}
+          {row.location_name && <span className="a-row-sub">{row.location_name}</span>}
+        </>
+      ),
+    },
     { key: "taluka", label: "Taluka", render: (v) => v || <span className="td-muted">—</span> },
     { key: "enrollment_count", label: "Enrolled", className: "td-muted a-tabular" },
     {

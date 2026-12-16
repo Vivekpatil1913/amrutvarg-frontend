@@ -9,6 +9,7 @@ import { useAdminAuth } from "../context/AdminAuthContext.jsx";
 import { isStateRole } from "../lib/roles.js";
 import { JurisdictionOverview } from "../components/JurisdictionOverview.jsx";
 import { PramukhLeadersCard } from "../components/PramukhLeadersCard.jsx";
+import { AnalyticsDashboard } from "../components/dashboard/AnalyticsDashboard.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
 import { errorMessage } from "../lib/errors.js";
 import { exportFileName } from "../lib/vargActivities.js";
@@ -181,23 +182,17 @@ function MonthlySparkline({ months }) {
   </svg>;
 }
 
-// State-level administrators see the content dashboard followed by the
-// state-wide operations overview; division and district managers, who do not
-// manage website content, see only their own jurisdiction's overview.
+// Every tier opens on the Amrut Varg analytics (filters, figures, charts and
+// export), confined by the CMS to the officer's jurisdiction. State-level
+// administrators then see the website content and form inbox; everyone sees
+// the Amrut Varg leaders and the operations overview.
 export default function Dashboard() {
   const { user } = useAdminAuth();
-  // The Amrut Varg leaders card is for every tier; the CMS scopes its rows.
-  if (!isStateRole(user?.role)) {
-    return (
-      <>
-        <JurisdictionOverview withHeader />
-        <PramukhLeadersCard />
-      </>
-    );
-  }
+  const state = isStateRole(user?.role);
   return (
     <>
-      <ContentDashboard />
+      <AnalyticsDashboard />
+      {state ? <ContentDashboard /> : null}
       <PramukhLeadersCard />
       <JurisdictionOverview />
     </>
@@ -264,10 +259,10 @@ function ContentDashboard() {
 
   return (
     <div className="dash-page">
-      <div className="a-page-header dash-header">
+      <div className="jo-head dash-header">
         <div>
-          <span className="dash-eyebrow">AMRUTVARG CMS</span>
-          <h1 className="a-page-title">Dashboard</h1>
+          <span className="dash-eyebrow">WEBSITE CMS</span>
+          <h2 className="jo-title">Content and form inbox</h2>
           <p className="a-page-desc">A live overview of your content and form activity.</p>
         </div>
         <div className="dash-header-actions">

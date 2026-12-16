@@ -1,35 +1,70 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Camera, Save, Trash2, X } from "lucide-react";
 import { api } from "../api/client.js";
 import { useMutation } from "../hooks/useApi.js";
 import { ConfirmModal } from "../components/ui/Modal.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
 import { errorMessage } from "../lib/errors.js";
 import { GeoSelect, useGeo } from "../components/ui/GeoSelect.jsx";
-import { isSafeHttpUrl } from "../../services/mediaUrl.js";
+import VargStudents from "../components/VargStudents.jsx";
+import { isSafeHttpUrl, mediaSrc } from "../../services/mediaUrl.js";
 
-// One Amrut Varg, edited on its own page.
+// One Amrut Varg, edited on its own page — the same page for Add and Edit.
 //
-// The fields are exactly those the record has always carried; only the screen
-// changed, from a dialog to a full page. Division, district and taluka come
-// from the masters and cascade — picking a division narrows the districts, and
-// a district narrows the talukas.
+// Division, district and taluka come from the masters and cascade — picking a
+// division narrows the districts, and a district narrows the talukas.
 //
-// Limits mirror the zod schema in src/modules/vargs/vargs.routes.js. The
-// browser catches mistakes early; the server is still what decides, and its
-// field-level errors are shown against the same inputs.
+// Limits mirror the zod schema in the backend's src/modules/vargs/vargs.schema.js
+// and the photo rules its uploadVargPhotos. The browser catches mistakes early;
+// the server is still what decides, and its field-level errors are shown
+// against the same inputs.
+//
+// The record and its photographs are saved in one multipart request: the
+// fields as JSON in `data`, the new files as `photos`, and — on an edit — the
+// photographs already on record that are to stay, as `keep_photos`.
 
-const MAX = { geo: 100, village: 120, school: 300, varg: 200, coordinator: 200 };
+const MAX = { geo: 100, village: 120, school: 300, location: 200, varg: 200, coordinator: 200 };
 const LIMITS = { enrollment: 100000 };
+
+// Indian mobile: ten digits, starting 6-9.
+const MOBILE = /^[6-9]\d{9}$/;
+
+const PHOTO = {
+  min: 1,
+  max: 3,
+  maxBytes: 5 * 1024 * 1024,
+  types: ["image/jpeg", "image/png"],
+  exts: [".jpg", ".jpeg", ".png"],
+};
+
+const CMS_API = import.meta.env.VITE_CMS_API || "http://localhost:4000/api/v1";
+const mb = (bytes) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+// A picked photo's size: a small one reads "84 KB" rather than "0.1 MB".
+const fileSize = (bytes) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : mb(bytes));
+const extOf = (name) => {
+  const i = String(name).lastIndexOf(".");
+  return i === -1 ? "" : String(name).slice(i).toLowerCase();
+};
 
 const EMPTY = {
   vibhag_mr: "", vibhag_en: "", district_mr: "", district_en: "",
-  taluka: "", village: "", school_name: "", varg_name: "", coordinator_name: "",
+  taluka: "", village: "", school_name: "", location_name: "", varg_name: "",
+  coordinator_name: "", coordinator_mobile: "",
   enrollment_count: 0, is_active: true, display_order: 0, resource_url: "",
 };
 
 const blank = (v) => !String(v ?? "").trim();
+
+// Keeps only the mobile number's digits, so a pasted "98765 43210" or
+// "+91 98765-43210" reads as 9876543210. No maxLength on the input: the
+// browser would cut the pasted text, spaces included, before this runs.
+function mobileDigits(raw) {
+  const d = String(raw ?? "").replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) return d.slice(2);
+  if (d.length === 11 && d.startsWith("0")) return d.slice(1);
+  return d.slice(0, 10);
+}
 
 function Section({ title, desc, children }) {
   return (
@@ -56,7 +91,16 @@ function TextField({ label, value, onChange, max, required, hint, error }) {
   );
 }
 
-export default function VargForm() {
+// Add and Edit are two routes rendering this same page, and React keeps one
+// instance across them: going from Add to the new varg's Edit page would carry
+// the photos picked, the students held and every other piece of state over.
+// Keyed by the id, each varg's page starts fresh.
+export default function VargFormPage() {
+  const { id } = useParams();
+  return <VargForm key={id ?? "new"} />;
+}
+
+function VargForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -67,6 +111,24 @@ export default function VargForm() {
   const [serverErrors, setServerErrors] = useState({});
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { mutate, loading: saving } = useMutation();
+
+  // Photographs: those already on the record that are staying, and files
+  // picked here (each with a preview URL) that go up on save.
+  const [kept, setKept] = useState([]);
+  const [picked, setPicked] = useState([]); // { file, url }
+  const [photoError, setPhotoError] = useState("");
+  const photoInput = useRef(null);
+  const photoCount = kept.length + picked.length;
+
+  // On Add, students uploaded before the varg exists: checked by the server,
+  // held here, and saved once the varg is created. (On Edit, VargStudents
+  // saves each upload itself.)
+  const [stagedStudents, setStagedStudents] = useState([]);
+
+  // Previews are released when the page goes away.
+  const pickedRef = useRef(picked);
+  pickedRef.current = picked;
+  useEffect(() => () => pickedRef.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
 
   const back = () => navigate("/admin/vargs");
 
@@ -86,10 +148,16 @@ export default function VargForm() {
     const e = {};
     if (blank(form.vibhag_mr)) e.vibhag_mr = "A division is required";
     if (blank(form.district_mr)) e.district_mr = "A district is required";
-    if (blank(form.school_name)) e.school_name = "A school or location name is required";
+    if (blank(form.school_name)) e.school_name = "A school name is required";
     else if (form.school_name.trim().length > MAX.school) e.school_name = `Cannot exceed ${MAX.school} characters`;
     // Optional, but a value that is present has to fit the column.
+    if (form.location_name.trim().length > MAX.location) e.location_name = `Cannot exceed ${MAX.location} characters`;
     if (form.village.trim().length > MAX.village) e.village = `Cannot exceed ${MAX.village} characters`;
+    if (!blank(form.coordinator_mobile) && !MOBILE.test(form.coordinator_mobile.trim())) {
+      e.coordinator_mobile = "Enter a valid 10-digit mobile number starting with 6-9";
+    }
+    if (photoCount < PHOTO.min) e.photos = "Upload at least one photo";
+    else if (photoCount > PHOTO.max) e.photos = `At most ${PHOTO.max} photos`;
     const n = Number(form.enrollment_count);
     if (!Number.isInteger(n) || n < 0) e.enrollment_count = "Enter a whole number, zero or more";
     else if (n > LIMITS.enrollment) e.enrollment_count = "That number is too large";
@@ -101,7 +169,7 @@ export default function VargForm() {
       e.resource_url = "Enter a complete http:// or https:// address";
     }
     return e;
-  }, [form]);
+  }, [form, photoCount]);
 
   const invalid = Object.keys(errors).length > 0;
   const errFor = (k) => errors[k] ?? serverErrors[k];
@@ -115,11 +183,13 @@ export default function VargForm() {
           vibhag_mr: d.vibhag_mr || "", vibhag_en: d.vibhag_en || "",
           district_mr: d.district_mr || "", district_en: d.district_en || "",
           taluka: d.taluka || "", village: d.village || "",
-          school_name: d.school_name || "",
-          varg_name: d.varg_name || "", coordinator_name: d.coordinator_name || "",
+          school_name: d.school_name || "", location_name: d.location_name || "",
+          varg_name: d.varg_name || "",
+          coordinator_name: d.coordinator_name || "", coordinator_mobile: d.coordinator_mobile || "",
           enrollment_count: d.enrollment_count || 0, is_active: d.is_active ?? true,
           display_order: d.display_order || 0, resource_url: d.resource_url || "",
         });
+        setKept(Array.isArray(d.photos) ? d.photos : []);
       })
       .catch(() => {
         toast.show("That varg could not be loaded", "bad");
@@ -142,6 +212,50 @@ export default function VargForm() {
     setForm((f) => ({ ...f, district_mr: name, district_en: row?.name_en ?? "", taluka: "" }));
   }
 
+  // A server complaint about the photographs no longer applies once they change.
+  const photosChanged = () => setServerErrors(({ photos, ...rest }) => rest);
+
+  function pickPhotos(e) {
+    const files = [...(e.target.files || [])];
+    e.target.value = "";
+    if (!files.length) return;
+    const room = PHOTO.max - photoCount;
+    if (files.length > room) {
+      setPhotoError(room > 0
+        ? `You can add ${room} more photo${room === 1 ? "" : "s"} (at most ${PHOTO.max} in all).`
+        : `This varg already has ${PHOTO.max} photos. Remove one to add another.`);
+      return;
+    }
+    const wrongType = files.find((f) => !PHOTO.types.includes(f.type) || !PHOTO.exts.includes(extOf(f.name)));
+    if (wrongType) {
+      setPhotoError(`${wrongType.name} is not a JPG, JPEG or PNG image.`);
+      return;
+    }
+    const tooBig = files.find((f) => f.size > PHOTO.maxBytes);
+    if (tooBig) {
+      setPhotoError(`${tooBig.name} is ${mb(tooBig.size)}; each photo must be ${mb(PHOTO.maxBytes)} or smaller.`);
+      return;
+    }
+    setPhotoError("");
+    photosChanged();
+    setPicked((list) => [...list, ...files.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+  }
+
+  function removePicked(i) {
+    setPicked((list) => {
+      URL.revokeObjectURL(list[i].url);
+      return list.filter((_, j) => j !== i);
+    });
+    setPhotoError("");
+    photosChanged();
+  }
+
+  function removeKept(url) {
+    setKept((list) => list.filter((p) => p.url !== url));
+    setPhotoError("");
+    photosChanged();
+  }
+
   async function save() {
     if (invalid) {
       toast.show("Fix the highlighted fields first", "bad");
@@ -152,7 +266,9 @@ export default function VargForm() {
       const body = {
         ...form,
         school_name: form.school_name.trim(),
+        location_name: form.location_name.trim(),
         village: form.village.trim(),
+        coordinator_mobile: form.coordinator_mobile.trim(),
         enrollment_count: Number(form.enrollment_count) || 0,
         display_order: Number(form.display_order) || 0,
         resource_url: form.resource_url.trim(),
@@ -161,16 +277,29 @@ export default function VargForm() {
         district_id: districtId,
         taluka_id: talukaRows.find((t) => t.name_mr === form.taluka)?.id ?? null,
       };
+      const payload = new FormData();
+      payload.append("data", JSON.stringify(body));
+      if (!isNew) payload.append("keep_photos", JSON.stringify(kept.map((p) => p.url)));
+      picked.forEach((p) => payload.append("photos", p.file));
       try {
         if (isNew) {
-          await api.post("/admin/vargs", body);
+          const { data: created } = await api.post("/admin/vargs", payload);
+          if (stagedStudents.length) {
+            await saveStagedStudents(created.id);
+            return;
+          }
           toast.success("Amrut Varg created successfully");
         } else {
-          await api.put(`/admin/vargs/${id}`, body);
+          await api.put(`/admin/vargs/${id}`, payload);
           toast.success("Amrut Varg updated successfully");
         }
         back();
       } catch (err) {
+        if (err.status === 413) {
+          setServerErrors({ photos: "Those photos are too large to send together. Use smaller photos." });
+          toast.show("Those photos are too large to send together", "bad");
+          throw err;
+        }
         if (err.details?.length) {
           setServerErrors(Object.fromEntries(err.details.map((d) => [d.field, d.message])));
           toast.show(`${err.details[0].field}: ${err.details[0].message}`, "bad");
@@ -180,6 +309,25 @@ export default function VargForm() {
         throw err;
       }
     }).catch(() => {});
+  }
+
+  // The varg exists now: save the students held for it, then open its Edit
+  // page, where the saved list shows. A failure here does not undo the varg —
+  // the Edit page is where the file can be uploaded again.
+  async function saveStagedStudents(vargId) {
+    const edit = `/admin/vargs/${vargId}/edit`;
+    try {
+      const { data } = await api.post(`/admin/vargs/${vargId}/students`, {
+        file: [...new Set(stagedStudents.map((s) => s.file))].join(", ").slice(0, 255),
+        rows: stagedStudents.map((s) => ({ row: s.row, values: s.values })),
+      });
+      const left = stagedStudents.length - data.imported;
+      toast.success(`Amrut Varg created with ${data.imported} student${data.imported === 1 ? "" : "s"}`
+        + (left ? ` (${left} skipped)` : ""));
+    } catch (err) {
+      toast.error(`The varg was created, but its students could not be saved: ${errorMessage(err)}. Upload them again here.`);
+    }
+    navigate(edit);
   }
 
   async function remove() {
@@ -316,17 +464,95 @@ export default function VargForm() {
           </Section>
 
           <Section title="The class" desc="What the card on the website shows.">
-            <TextField label="School / Location Name" required max={MAX.school}
-                       hint="The place the class is held."
-                       error={errFor("school_name")}
-                       value={form.school_name} onChange={(v) => setForm({ ...form, school_name: v })} />
             <div className="a-form-grid a-form-grid-2">
-              <TextField label="Varg Name" max={MAX.varg}
-                         hint="Shown instead of the school name when given."
-                         value={form.varg_name} onChange={(v) => setForm({ ...form, varg_name: v })} />
+              <TextField label="School Name" required max={MAX.school}
+                         hint="The school or institution running the varg."
+                         error={errFor("school_name")}
+                         value={form.school_name} onChange={(v) => setForm({ ...form, school_name: v })} />
+              <TextField label="Location Name" max={MAX.location}
+                         hint="Optional. Where the varg meets, if not at the school."
+                         error={errFor("location_name")}
+                         value={form.location_name} onChange={(v) => setForm({ ...form, location_name: v })} />
+            </div>
+
+            {/* Kept: a self-published listing is registered under its varg
+                name, and the website's cards show it in place of the school. */}
+            <TextField label="Varg Name" max={MAX.varg}
+                       hint="Shown on the website instead of the school name when given."
+                       error={errFor("varg_name")}
+                       value={form.varg_name} onChange={(v) => setForm({ ...form, varg_name: v })} />
+
+            <div className="a-form-grid a-form-grid-2">
               <TextField label="Coordinator Name" max={MAX.coordinator}
+                         error={errFor("coordinator_name")}
                          value={form.coordinator_name}
                          onChange={(v) => setForm({ ...form, coordinator_name: v })} />
+              <div className={`a-field ${errFor("coordinator_mobile") ? "has-error" : ""}`}>
+                <label className="a-label" htmlFor="varg-coordinator-mobile">Coordinator Contact Number</label>
+                <input id="varg-coordinator-mobile" className="a-input" type="tel" inputMode="numeric"
+                       autoComplete="off" placeholder="10-digit mobile number"
+                       value={form.coordinator_mobile}
+                       onChange={(e) => setForm({ ...form, coordinator_mobile: mobileDigits(e.target.value) })} />
+                {errFor("coordinator_mobile")
+                  ? <span className="a-field-error">{errFor("coordinator_mobile")}</span>
+                  : <span className="a-field-note">Optional. Seen in the admin panel only, not on the website.</span>}
+              </div>
+            </div>
+
+            {/* One to three photographs. Those already saved show first and
+                can be removed; new ones are previewed here and uploaded with
+                the record when it is saved. */}
+            <div className={`a-field ${photoError || errFor("photos") ? "has-error" : ""}`}>
+              <label className="a-label a-label-required">Photos</label>
+              <input
+                ref={photoInput}
+                type="file"
+                multiple
+                accept={[...PHOTO.types, ...PHOTO.exts].join(",")}
+                className="sr-only"
+                onChange={pickPhotos}
+                disabled={saving}
+              />
+              <div>
+                <button
+                  type="button"
+                  className="a-btn a-btn-secondary a-btn-sm"
+                  onClick={() => photoInput.current?.click()}
+                  disabled={saving || photoCount >= PHOTO.max}
+                >
+                  <Camera size={14} /> {photoCount ? "Add more photos" : "Choose photos"}
+                </button>
+              </div>
+              {photoCount > 0 && (
+                <ul className="av-photo-picks">
+                  {kept.map((p) => (
+                    <li key={p.url}>
+                      <img src={mediaSrc(CMS_API, p.url)} alt={p.originalName || "Varg photo"} />
+                      <span className="a-text-xs a-text-muted">Saved</span>
+                      <button type="button" onClick={() => removeKept(p.url)} disabled={saving}
+                              aria-label={`Remove ${p.originalName || "photo"}`}>
+                        <X size={13} />
+                      </button>
+                    </li>
+                  ))}
+                  {picked.map((p, i) => (
+                    <li key={p.url}>
+                      <img src={p.url} alt={p.file.name} />
+                      <span className="a-text-xs a-text-muted">{fileSize(p.file.size)}</span>
+                      <button type="button" onClick={() => removePicked(i)} disabled={saving}
+                              aria-label={`Remove ${p.file.name}`}>
+                        <X size={13} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {photoError || errFor("photos")
+                ? <span className="a-field-error" role="alert">{photoError || errFor("photos")}</span>
+                : null}
+              <span className="a-field-note">
+                At least 1, up to {PHOTO.max} · JPG, JPEG or PNG · up to {mb(PHOTO.maxBytes)} each · {photoCount}/{PHOTO.max}
+              </span>
             </div>
 
             {/* Optional. Shown on the varg's details panel as a link, or as a
@@ -374,6 +600,13 @@ export default function VargForm() {
           </Section>
         </aside>
       </div>
+
+      <VargStudents
+        vargId={isNew ? null : Number(id)}
+        staged={stagedStudents}
+        onStagedChange={setStagedStudents}
+        disabled={saving}
+      />
 
       <div className="a-save-bar">
         <span className="a-save-bar-state">
