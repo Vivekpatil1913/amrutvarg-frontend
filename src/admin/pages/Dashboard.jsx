@@ -9,6 +9,7 @@ import { useAdminAuth } from "../context/AdminAuthContext.jsx";
 import { isStateRole } from "../lib/roles.js";
 import { JurisdictionOverview } from "../components/JurisdictionOverview.jsx";
 import { PramukhLeadersCard } from "../components/PramukhLeadersCard.jsx";
+import { VargLeadersSummary } from "../components/VargLeadersSummary.jsx";
 import { AnalyticsDashboard } from "../components/dashboard/AnalyticsDashboard.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
 import { errorMessage } from "../lib/errors.js";
@@ -193,6 +194,7 @@ export default function Dashboard() {
     <>
       <AnalyticsDashboard />
       {state ? <ContentDashboard /> : null}
+      <VargLeadersSummary />
       <PramukhLeadersCard />
       <JurisdictionOverview />
     </>

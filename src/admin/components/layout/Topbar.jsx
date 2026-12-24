@@ -36,6 +36,7 @@ const ROUTE_LABELS = {
   "/admin/grievances": ["Operations", "Grievances"],
   "/admin/melawa": ["Operations", "Melawa Announcements"],
   "/admin/register-student": ["Operations", "Register Student"],
+  "/admin/varg-leaders": ["Operations", "Amrut Varg Leaders"],
   "/admin/users": ["Governance", "Users & Roles"],
   "/admin/audit-logs": ["Governance", "Audit Log"],
   "/admin/settings": ["Governance", "Website Settings"],

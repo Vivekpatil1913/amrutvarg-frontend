@@ -62,6 +62,8 @@ const VargsList = lazy(() => import('./admin/pages/VargsList.jsx'));
 const VargsSectionForm = lazy(() => import('./admin/pages/VargsSectionForm.jsx'));
 const VargForm = lazy(() => import('./admin/pages/VargForm.jsx'));
 const VargView = lazy(() => import('./admin/pages/VargView.jsx'));
+const VargLeaders = lazy(() => import('./admin/pages/VargLeaders.jsx'));
+const LeaderVargStudents = lazy(() => import('./admin/pages/LeaderVargStudents.jsx'));
 const Contacts = lazy(() => import('./admin/pages/Contacts.jsx'));
 const VideosList = lazy(() => import('./admin/pages/VideosList.jsx'));
 const VideoForm = lazy(() => import('./admin/pages/VideoForm.jsx'));
@@ -184,6 +186,8 @@ function AdminRoutes() {
           <Route path="/admin/vargs/new" element={<VargForm />} />
           <Route path="/admin/vargs/:id/edit" element={<VargForm />} />
           <Route path="/admin/vargs/:id" element={<VargView />} />
+          <Route path="/admin/varg-leaders" element={<VargLeaders />} />
+          <Route path="/admin/varg-leaders/:vargId" element={<LeaderVargStudents />} />
           <Route path="/admin/contacts" element={<Contacts />} />
           <Route path="/admin/contacts/new" element={<ContactForm />} />
           <Route path="/admin/contacts/:id/edit" element={<ContactForm />} />

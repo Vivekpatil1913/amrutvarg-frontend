@@ -5,6 +5,8 @@ import { api } from "../api/client.js";
 import { Badge } from "../components/ui/Badge.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
 import { mediaSrc } from "../../services/mediaUrl.js";
+import StudentsTable from "../components/StudentsTable.jsx";
+import { errorMessage } from "../lib/errors.js";
 
 // Read-only view of one Amrut Varg, as it is stored.
 
@@ -38,6 +40,16 @@ export default function VargView() {
   const toast = useToast();
   const [varg, setVarg] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [students, setStudents] = useState({ loading: true, rows: [], error: "" });
+
+  useEffect(() => {
+    let live = true;
+    setStudents({ loading: true, rows: [], error: "" });
+    api.get(`/admin/vargs/${id}/students`)
+      .then((res) => live && setStudents({ loading: false, rows: res.data || [], error: "" }))
+      .catch((err) => live && setStudents({ loading: false, rows: [], error: errorMessage(err, "Could not load the students") }));
+    return () => { live = false; };
+  }, [id]);
 
   useEffect(() => {
     api.get(`/admin/vargs/${id}`)
@@ -124,6 +136,19 @@ export default function VargView() {
               </Line>
               <Line label="Enrolled">{varg.enrollment_count ?? 0}</Line>
             </div>
+          </Section>
+
+          <Section title={`Students (${students.loading ? "…" : students.rows.length})`}
+                   desc="Uploaded through Bulk Import. Use Edit to upload more, download or delete.">
+            {students.error ? (
+              <p className="a-field-error" role="alert">{students.error}</p>
+            ) : students.loading ? (
+              <p className="a-text-muted a-text-sm">Loading students…</p>
+            ) : students.rows.length ? (
+              <StudentsTable students={students.rows} />
+            ) : (
+              <p className="a-text-muted a-text-sm">No students uploaded for this varg yet.</p>
+            )}
           </Section>
 
           <Section title="Photos" desc="Up to three, at least one required when the varg is saved from the form.">

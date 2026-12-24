@@ -3286,3 +3286,34 @@ button.va-hbar-row { cursor: pointer; }
 .va + .dash-page { margin-top: 1.75rem; }
 .va-tile, .va-tile:hover { color: inherit; text-decoration: none; }
 .va-legend[hidden] { display: none; }
+
+/* ── Amrut Varg Leaders (from the Bulk Import student sheets) ─────────────── */
+.av-leader-search { max-width: 420px; margin-bottom: 0.85rem; }
+.av-leader-list { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.av-leader { border: 1px solid #E5E7EB; border-radius: 10px; background: #fff; }
+.av-leader.is-open { border-color: #FCA5A5; }
+.av-leader-head { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.75rem 0.9rem; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.av-leader-head:hover { background: #FEF2F2; border-radius: 10px; }
+.av-leader-head .av-pramukh { display: flex; flex-direction: column; }
+.av-leader-head .av-pramukh-role { font-size: 0.72rem; color: #6B7280; }
+.av-leader-counts { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
+.av-leader-vargs { list-style: none; margin: 0; padding: 0 0.9rem 0.8rem 2.4rem; display: grid; gap: 0.4rem; }
+.av-leader-varg { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.75rem; border: 1px solid #E5E7EB; border-radius: 8px; color: inherit; text-decoration: none; }
+.av-leader-varg:hover { border-color: #2563eb; background: #F8FAFF; }
+.av-leader-varg-no { flex: none; font-size: 0.72rem; font-weight: 700; color: #2563eb; background: #EFF6FF; border-radius: 99px; padding: 0.2rem 0.55rem; }
+.av-leader-varg-name { flex: 1; min-width: 0; }
+.av-leader-varg-name strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-top: 0.8rem; flex-wrap: wrap; }
+.av-pager > span { margin-right: auto; }
+.av-link-btn { border: 0; background: none; padding: 0; font: inherit; color: #2563eb; cursor: pointer; text-align: left; font-weight: 600; }
+.av-link-btn:hover { text-decoration: underline; }
+.av-crumb { font-size: 0.8rem; color: #6B7280; margin: 0; }
+.av-crumb a { color: #2563eb; }
+.av-leaders .a-stat-grid { margin-bottom: 0.4rem; }
+@media (max-width: 640px) {
+  .av-leader-head { flex-wrap: wrap; }
+  .av-leader-counts { margin-left: 1.6rem; justify-content: flex-start; }
+  .av-leader-vargs { padding-left: 0.9rem; }
+}
+.av-leaders a.a-stat-tile, .av-leaders a.a-stat-tile:hover, .av-leaders a.a-stat-tile * { color: inherit; text-decoration: none; }
+.av-leaders a.a-stat-tile .a-text-muted { color: #6B7280; }

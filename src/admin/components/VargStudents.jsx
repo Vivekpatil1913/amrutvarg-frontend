@@ -4,13 +4,15 @@ import { api } from "../api/client.js";
 import { useConfirm } from "./ui/Modal.jsx";
 import { useToast } from "./ui/Toast.jsx";
 import { errorMessage } from "../lib/errors.js";
+import StudentsTable from "./StudentsTable.jsx";
 
 // A varg's students, on the varg's own Add / Edit page: bulk upload from Excel
 // (.xlsx) or CSV, the sample template, download in the same format, and soft
 // delete. The format is the programme's standard one:
 //
-//   Sr. No. | Class | Full Name | Mobile Number | Date of Birth | Category | Pramukh Name
+//   Sr. No.* | Class* | Full Name* | Leader* | Mobile No. | Date of Birth | Category | Age
 //
+// (* required; the other four may be left blank).
 // Two modes:
 //   Edit (vargId given)  each upload is checked and saved at once, and adds to
 //                        the list; rows already listed are skipped as
@@ -27,23 +29,19 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const EXTS = [".xlsx", ".csv"];
 const NUMBER = new Intl.NumberFormat("en-IN");
 
-const COLUMNS = [
-  { key: "class_name", label: "Class" },
-  { key: "full_name", label: "Full Name" },
-  { key: "mobile", label: "Mobile Number" },
-  { key: "date_of_birth", label: "Date of Birth" },
-  { key: "category", label: "Category" },
-  { key: "pramukh_name", label: "Pramukh Name" },
-];
-
 const extOf = (name) => {
   const i = String(name).lastIndexOf(".");
   return i === -1 ? "" : String(name).slice(i).toLowerCase();
 };
 
-// The same student: the name (case and spacing aside) and the date of birth.
-export const studentKey = (v) =>
-  `${String(v.full_name ?? "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim()}|${v.date_of_birth ?? ""}`;
+// The same student, as the CMS decides it (students.sheet.js duplicateKey):
+// the name (case and spacing aside) and the date of birth, or without a date
+// of birth the name and the class.
+const normText = (s) => String(s ?? "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+export const studentKey = (v) => (v.date_of_birth
+  ? `${normText(v.full_name)}|${v.date_of_birth}`
+  : `${normText(v.full_name)}|class:${normText(v.class_name)}`);
+const sameAs = (v) => (v.date_of_birth ? "same name and date of birth" : "same name and class, no date of birth");
 
 const isDuplicate = (r) => r.errors.length > 0 && r.errors.every((e) => e.kind === "duplicate");
 
@@ -113,7 +111,7 @@ export default function VargStudents({ vargId = null, staged = [], onStagedChang
           if (!r.ok) return r;
           const key = studentKey(r.values);
           if (known.has(key)) {
-            return { ...r, ok: false, errors: [{ field: "full_name", message: "Already in the list below (same name and date of birth)", kind: "duplicate" }] };
+            return { ...r, ok: false, errors: [{ field: "full_name", message: `Already in the list below (${sameAs(r.values)})`, kind: "duplicate" }] };
           }
           known.add(key);
           return r;
@@ -208,8 +206,9 @@ export default function VargStudents({ vargId = null, staged = [], onStagedChang
           )}
         </div>
         <p className="a-field-note">
-          Columns: Sr. No. · Class · Full Name · Mobile Number · Date of Birth (DD-MM-YYYY) · Category · Pramukh Name.
-          {" "}Class, Full Name and Date of Birth are required. Up to 1,000 students and 5 MB per file.
+          Columns: Sr. No. · Class · Full Name · Leader · Mobile No. · Date of Birth (DD-MM-YYYY) · Category · Age.
+          {" "}<strong>Sr. No., Class, Full Name and Leader are required</strong>; Mobile No., Date of Birth, Category and Age
+          {" "}may be left blank. Up to 1,000 students and 5 MB per file.
         </p>
         {fileError && <p className="a-field-error" role="alert">{fileError}</p>}
 
@@ -231,7 +230,7 @@ export default function VargStudents({ vargId = null, staged = [], onStagedChang
               <div className="av-import-table">
                 <table className="a-table">
                   <thead>
-                    <tr><th>Row</th><th>Sr. No.</th><th>Full Name</th><th>Date of Birth</th><th>Why it was not uploaded</th></tr>
+                    <tr><th>Row</th><th>Sr. No.</th><th>Full Name</th><th>Leader</th><th>Why it was not uploaded</th></tr>
                   </thead>
                   <tbody>
                     {problems.map((r) => (
@@ -239,7 +238,7 @@ export default function VargStudents({ vargId = null, staged = [], onStagedChang
                         <td data-label="Row" title="The row number in the spreadsheet">{r.row}</td>
                         <td data-label="Sr. No.">{r.values.sr_no || "—"}</td>
                         <td data-label="Full Name">{r.values.full_name || "—"}</td>
-                        <td data-label="Date of Birth">{r.values.date_of_birth || "—"}</td>
+                        <td data-label="Leader">{r.values.pramukh_name || "—"}</td>
                         <td data-label="Why">
                           <ul className="av-import-errors">
                             {r.errors.map((e, i) => <li key={i}>{e.message}</li>)}
@@ -257,31 +256,15 @@ export default function VargStudents({ vargId = null, staged = [], onStagedChang
         {loading ? (
           <p className="a-text-muted a-text-sm">Loading students…</p>
         ) : list.length ? (
-          <div className="a-table-scroll av-students-table">
-            <table className="a-table">
-              <thead>
-                <tr>
-                  <th>Sr. No.</th>
-                  {COLUMNS.map((c) => <th key={c.key}>{c.label}</th>)}
-                  <th><span className="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((s, i) => (
-                  <tr key={s.id}>
-                    <td className="a-tabular">{i + 1}</td>
-                    {COLUMNS.map((c) => <td key={c.key}>{s[c.key] || <span className="td-muted">—</span>}</td>)}
-                    <td className="td-actions">
-                      <button type="button" className="a-action-btn danger" onClick={() => remove(s)} disabled={disabled}
-                              title={saved ? "Delete student" : "Remove from the list"} aria-label={`Delete ${s.full_name}`}>
-                        <Trash2 size={15} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <StudentsTable
+            students={list}
+            actions={(s) => (
+              <button type="button" className="a-action-btn danger" onClick={() => remove(s)} disabled={disabled}
+                      title={saved ? "Delete student" : "Remove from the list"} aria-label={`Delete ${s.full_name}`}>
+                <Trash2 size={15} />
+              </button>
+            )}
+          />
         ) : (
           <p className="a-text-muted a-text-sm">No students yet. Download the sample template, fill it in, and upload it here.</p>
         )}
