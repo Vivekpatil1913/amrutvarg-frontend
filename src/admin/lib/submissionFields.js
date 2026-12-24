@@ -29,6 +29,7 @@ const FIELD_LABELS = {
   education: "Education",
   gender: "Gender",
   dateOfBirth: "Date of birth",
+  age: "Age",
   bloodGroup: "Blood group",
   whatsappNumber: "WhatsApp number",
   contactNumber: "Student / guardian contact number",
@@ -87,7 +88,7 @@ const FIELD_LABELS = {
 const GROUPS = {
   participant: [
     { title: "Registration", keys: ["amrutVargId", "category", "course", "standard", "academicYear", "semester", "rollNumber", "education"] },
-    { title: "Personal details", keys: ["name", "gender", "dateOfBirth", "bloodGroup", "parentGuardianName", "casteNameMr", "casteNameEn", "otherCasteName", "casteId"] },
+    { title: "Personal details", keys: ["name", "gender", "dateOfBirth", "age", "bloodGroup", "parentGuardianName", "casteNameMr", "casteNameEn", "otherCasteName", "casteId"] },
     { title: "Contact", keys: ["contactNumber", "mobile", "whatsappNumber", "email", "address", "cityTaluka", "district", "pinCode"] },
     { title: "Background", keys: ["languagesKnown", "otherLanguage", "skills"] },
     { title: "Emergency contact", keys: ["emergencyContactName", "emergencyContactRelationship", "emergencyContactPhone"] },

@@ -10,11 +10,20 @@ import { errorMessage } from "../lib/errors.js";
 // A District or Divisional Manager registering a school student directly into
 // one of their own vargs. The varg list comes from /admin/vargs, which the CMS
 // already confines to the officer's jurisdiction, and the server checks the
-// varg again on save. Same fields and rules as the public school-student form.
+// varg again on save. The public school-student form's fields, except that
+// Date of Birth and Category / Caste are optional here and Age (optional) is
+// added — the CMS checks these with staffSchoolParticipantSchema.
 
 const EMPTY = {
   amrutVargId: "", name: "", gender: "", dateOfBirth: "", standard: "", parentGuardianName: "",
-  contactNumber: "", casteId: "", otherCasteName: "",
+  contactNumber: "", casteId: "", otherCasteName: "", age: "",
+};
+const AGE = { min: 1, max: 100 };
+// The latest date of birth the picker offers: yesterday, in local time.
+const latestDob = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const OTHER_CASTE = "OTHER";
 const MOBILE = /^[6-9]\d{9}$/;
@@ -39,13 +48,14 @@ export default function RegisterStudent() {
     if (!form.amrutVargId) local.amrutVargId = "Choose the varg";
     if (!form.name.trim()) local.name = "Name is required";
     if (!form.gender) local.gender = "Required";
-    if (!form.dateOfBirth) local.dateOfBirth = "Required";
-    else if (new Date(form.dateOfBirth) >= new Date(new Date().toDateString())) local.dateOfBirth = "Must be in the past";
+    if (form.dateOfBirth && new Date(`${form.dateOfBirth}T00:00:00`) >= new Date(new Date().toDateString())) local.dateOfBirth = "Must be in the past";
+    if (form.age !== "" && !(/^\d+$/.test(form.age) && Number(form.age) >= AGE.min && Number(form.age) <= AGE.max)) {
+      local.age = `Enter a whole number from ${AGE.min} to ${AGE.max}`;
+    }
     if (!form.standard) local.standard = "Required";
     if (!form.parentGuardianName.trim()) local.parentGuardianName = "Required";
     if (form.contactNumber.trim() && !MOBILE.test(form.contactNumber.trim())) local.contactNumber = "Enter a valid 10-digit mobile number";
-    if (!form.casteId) local.casteId = "Required";
-    else if (form.casteId === OTHER_CASTE && !form.otherCasteName.trim()) local.otherCasteName = "Enter the caste name";
+    if (form.casteId === OTHER_CASTE && !form.otherCasteName.trim()) local.otherCasteName = "Enter the caste name";
     setErrors(local);
     if (Object.keys(local).length) return;
     setSaving(true);
@@ -56,7 +66,9 @@ export default function RegisterStudent() {
         name: form.name.trim(),
         parentGuardianName: form.parentGuardianName.trim(),
         contactNumber: form.contactNumber.trim() || null,
-        casteId: form.casteId === OTHER_CASTE ? OTHER_CASTE : Number(form.casteId),
+        dateOfBirth: form.dateOfBirth || null,
+        age: form.age === "" ? null : Number(form.age),
+        casteId: !form.casteId ? null : form.casteId === OTHER_CASTE ? OTHER_CASTE : Number(form.casteId),
         otherCasteName: form.casteId === OTHER_CASTE ? form.otherCasteName.trim() : undefined,
         course: "SCHOOL_STUDENT",
         declarationAccepted: true,
@@ -98,7 +110,9 @@ export default function RegisterStudent() {
                 <option value="">Select…</option><option value="MALE">Male</option><option value="FEMALE">Female</option><option value="OTHER">Other</option>
               </select>
             </Field>
-            <Field label="Date of birth" required error={errors.dateOfBirth}><input className="a-input" type="date" value={form.dateOfBirth} onChange={(e) => set({ dateOfBirth: e.target.value })} /></Field>
+            <Field label="Date of birth" error={errors.dateOfBirth} hint="Optional">
+              <input className="a-input" type="date" max={latestDob()} value={form.dateOfBirth} onChange={(e) => set({ dateOfBirth: e.target.value })} />
+            </Field>
             <Field label="Standard" required error={errors.standard}>
               <select className="a-input" value={form.standard} onChange={(e) => set({ standard: e.target.value })}>
                 <option value="">Select…</option>
@@ -109,13 +123,17 @@ export default function RegisterStudent() {
               <input className="a-input" type="tel" inputMode="numeric" maxLength={10} value={form.contactNumber}
                      onChange={(e) => set({ contactNumber: e.target.value.replace(/\D/g, "") })} />
             </Field>
-            <Field label="Category / caste (प्रवर्ग / जात)" required error={errors.casteId}>
+            <Field label="Category / caste (प्रवर्ग / जात)" error={errors.casteId} hint="Optional">
               <select className="a-input" value={form.casteId}
                       onChange={(e) => set({ casteId: e.target.value, otherCasteName: e.target.value === OTHER_CASTE ? form.otherCasteName : "" })}>
                 <option value="">Select…</option>
                 {castes.map((c) => <option key={c.id} value={String(c.id)}>{c.caste_name_mr} / {c.caste_name_en}</option>)}
                 <option value={OTHER_CASTE}>इतर / Other</option>
               </select>
+            </Field>
+            <Field label="Age" error={errors.age} hint="Optional">
+              <input className="a-input" type="text" inputMode="numeric" maxLength={3} placeholder="e.g. 12" value={form.age}
+                     onChange={(e) => set({ age: e.target.value.replace(/\D/g, "") })} />
             </Field>
             {form.casteId === OTHER_CASTE && (
               <Field label="Other caste name" required error={errors.otherCasteName}>
