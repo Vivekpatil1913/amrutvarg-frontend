@@ -3329,3 +3329,8 @@ button.va-hbar-row { cursor: pointer; }
 .a-readonly-form :is(input, select, textarea):disabled,
 .a-plain-fieldset :is(input, select, textarea):disabled { cursor: default; opacity: 1; }
 .a-switch-readonly { cursor: default; opacity: 0.75; }
+
+/* Registered Students: the details view reads as two columns of fields. */
+.av-student-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+@media (max-width: 640px) { .av-student-view { grid-template-columns: 1fr; } }
+

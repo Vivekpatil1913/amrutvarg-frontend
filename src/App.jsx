@@ -83,6 +83,7 @@ const VargActivitiesList = lazy(() => import('./admin/pages/VargActivitiesList.j
 const Users = lazy(() => import('./admin/pages/Users.jsx'));
 const AuditLogs = lazy(() => import('./admin/pages/AuditLogs.jsx'));
 const RegisterStudent = lazy(() => import('./admin/pages/RegisterStudent.jsx'));
+const RegisteredStudents = lazy(() => import('./admin/pages/RegisteredStudents.jsx'));
 const Media = lazy(() => import('./admin/pages/Media.jsx'));
 const AdminProfile = lazy(() => import('./admin/pages/Profile.jsx'));
 
@@ -212,6 +213,7 @@ function AdminRoutes() {
           <Route path="/admin/users" element={<Users />} />
           <Route path="/admin/audit-logs" element={<AuditLogs />} />
           <Route path="/admin/register-student" element={<RegisterStudent />} />
+          <Route path="/admin/registered-students" element={<RegisteredStudents />} />
           <Route path="/admin/media" element={<Media />} />
           <Route path="/admin/profile" element={<AdminProfile />} />
         </Route>

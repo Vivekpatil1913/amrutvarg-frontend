@@ -30,6 +30,7 @@ const NAV_GROUPS = [
       { to: "/admin/varg-activities", icon: CalendarCheck, label: "Amrut Varg Activities", staff: true },
       { to: "/admin/varg-leaders", icon: UserCheck, label: "Amrut Varg Leaders", staff: true },
       { to: "/admin/register-student", icon: GraduationCap, label: "Register Student", staff: true, write: true },
+      { to: "/admin/registered-students", icon: Users, label: "Registered Students", staff: true },
       { to: "/admin/submissions", icon: FileText, label: "Form Submissions", staff: true },
     ],
   },

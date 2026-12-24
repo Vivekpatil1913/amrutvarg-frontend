@@ -92,7 +92,7 @@ export default function RegisterStudent() {
           <h1 className="a-page-title">Register Student</h1>
           <p className="a-page-desc">Enrol a school student directly into one of your Amrut Vargs.{count ? ` ${count} registered this session.` : ""}</p>
         </div>
-        <button className="a-btn a-btn-secondary" onClick={() => navigate("/admin/submissions?form_type=participant")}>View registrations</button>
+        <button className="a-btn a-btn-secondary" onClick={() => navigate("/admin/registered-students")}>View registrations</button>
       </div>
       <form onSubmit={save} noValidate style={{ maxWidth: 760 }}>
         <Section title="Student" desc="Only vargs inside your jurisdiction are listed.">

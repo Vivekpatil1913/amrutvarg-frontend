@@ -11,7 +11,7 @@ import { isStateRole, isViewerRole, roleLabel } from "../../lib/roles.js";
 // loading a page that can only fail.
 const STAFF_PATHS = [
   "/admin/dashboard", "/admin/grievances", "/admin/melawa", "/admin/vargs", "/admin/varg-activities", "/admin/varg-leaders",
-  "/admin/register-student", "/admin/submissions", "/admin/profile",
+  "/admin/register-student", "/admin/registered-students", "/admin/submissions", "/admin/profile",
 ];
 const staffMayOpen = (path) =>
   STAFF_PATHS.some((p) => path === p || path.startsWith(`${p}/`)) && path !== "/admin/vargs/settings";
