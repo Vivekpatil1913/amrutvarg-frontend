@@ -5,8 +5,8 @@ import { api, buildQuery } from "../api/client.js";
 import StudentsTable, { vargLabel } from "../components/StudentsTable.jsx";
 import { errorMessage } from "../lib/errors.js";
 
-// One Amrut Varg under one Leader: only the students of that varg whose
-// Leader is that name, and the Amrut Varg Activity records naming that Leader
+// One Amrut Varg under one Leader: the students of that varg whose Leader is
+// that name — or all of them when the Leader is the varg's activity Pramukh, and the Amrut Varg Activity records naming that Leader
 // as the varg's Pramukh (a varg known only from an activity has no students). Its own address (/admin/varg-leaders/:vargId?leader=),
 // so each Leader → Amrut Varg pair can be opened, bookmarked and shared.
 
@@ -34,7 +34,10 @@ export default function LeaderVargStudents() {
   }, [leader, vargId, page]);
 
   const first = state.students[0] || state.varg;
-  const leaderName = state.students[0]?.pramukh_name || state.activities?.[0]?.name || leader;
+  // The leader as recorded: on the activity for a Pramukh (whose students may
+  // name another Leader), else on the students' Leader column.
+  const leaderName = (state.pramukh ? state.activities?.[0]?.name : state.students[0]?.pramukh_name)
+    || state.activities?.[0]?.name || leader;
   const p = state.pagination;
 
   return (
@@ -50,7 +53,9 @@ export default function LeaderVargStudents() {
           </p>
           <h1 className="a-page-title a-mt-1">{first ? vargLabel(first) : `Amrut Varg #${vargId}`}</h1>
           <p className="a-page-desc">
-            Students of this Amrut Varg under Leader <strong>{leaderName}</strong>
+            {state.pramukh
+              ? <>All students of this Amrut Varg — <strong>{leaderName}</strong> is its Pramukh (प्रमुख)</>
+              : <>Students of this Amrut Varg under Leader <strong>{leaderName}</strong></>}
             {first ? ` · ${[first.location_name, first.taluka, first.district_en || first.district_mr, first.vibhag_en || first.vibhag_mr].filter(Boolean).join(", ")}` : ""}
           </p>
         </div>

@@ -15,7 +15,7 @@ export const STUDENT_COLUMNS = [
 ];
 
 const blank = (v) => v === null || v === undefined || String(v).trim() === "";
-const dash = <span className="td-muted">—</span>;
+const dash = <span className="td-muted" aria-label="Not given">-</span>;
 
 // Sr. No. as uploaded; rows saved before it was stored show their position.
 const srNoOf = (s, i) => (blank(s.sr_no) ? i + 1 : s.sr_no);
