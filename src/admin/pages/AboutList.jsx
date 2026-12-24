@@ -140,7 +140,7 @@ export default function AboutList() {
         <button className="a-btn a-btn-ghost" onClick={load} title="Reload from the server">
           <RefreshCw size={16} /> Refresh
         </button>
-        <button
+        <button data-write
           className="a-btn a-btn-primary"
           onClick={() => navigate("/admin/about/edit")}
           disabled={!!row}
@@ -189,15 +189,15 @@ export default function AboutList() {
             <button className="a-action-btn" onClick={() => navigate("/admin/about/view")} title="View">
               <Eye size={15} />
             </button>
-            <button className="a-action-btn" onClick={() => navigate("/admin/about/edit")} title="Edit">
+            <button data-write className="a-action-btn" onClick={() => navigate("/admin/about/edit")} title="Edit">
               <Pencil size={15} />
             </button>
             {r.status === "draft" && (
               <>
-                <button className="a-action-btn success" onClick={publish} disabled={saving} title="Publish">
+                <button data-write className="a-action-btn success" onClick={publish} disabled={saving} title="Publish">
                   <Rocket size={15} />
                 </button>
-                <button className="a-action-btn danger" onClick={() => setConfirmDiscard(true)} title="Discard draft">
+                <button data-write className="a-action-btn danger" onClick={() => setConfirmDiscard(true)} title="Discard draft">
                   <Undo2 size={15} />
                 </button>
               </>

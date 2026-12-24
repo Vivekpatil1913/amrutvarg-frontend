@@ -144,7 +144,7 @@ export default function CasteMaster() {
         <option value="inactive">Inactive</option>
       </select>
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-primary" onClick={openAdd}>
+        <button data-write className="a-btn a-btn-primary" onClick={openAdd}>
           <Plus size={16} /> Add caste
         </button>
       </div>
@@ -167,10 +167,10 @@ export default function CasteMaster() {
         onPage={setPage} onPageSize={(n) => { setLimit(n); setPage(1); }} toolbar={toolbar}
         actions={(row) => (
           <>
-            <button className="a-action-btn" onClick={() => openEdit(row)} title="Edit">
+            <button data-write className="a-action-btn" onClick={() => openEdit(row)} title="Edit">
               <Pencil size={15} />
             </button>
-            <button className="a-action-btn danger" onClick={() => setConfirmRow(row)} title="Delete">
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmRow(row)} title="Delete">
               <Trash2 size={15} />
             </button>
           </>

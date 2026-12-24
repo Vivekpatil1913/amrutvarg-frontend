@@ -88,7 +88,7 @@ export default function ActivitiesView() {
           <button className="a-btn a-btn-secondary" onClick={() => navigate("/admin/activities")}>
             <ArrowLeft size={16} /> Back to list
           </button>
-          <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/activities/edit")}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/activities/edit")}>
             <Pencil size={16} /> Edit
           </button>
         </div>

@@ -86,7 +86,7 @@ export default function DirectoryView() {
           <button className="a-btn a-btn-secondary" onClick={() => navigate("/admin/directory")}>
             <ArrowLeft size={16} /> Back to list
           </button>
-          <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/directory/edit")}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/directory/edit")}>
             <Pencil size={16} /> Edit
           </button>
         </div>

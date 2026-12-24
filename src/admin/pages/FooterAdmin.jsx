@@ -210,11 +210,11 @@ export default function FooterAdmin() {
       <div><h1 className="a-page-title">Footer Links & Socials</h1>
         <p className="a-page-desc">Edit the official links and social profiles shown on the website.</p></div>
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-ghost" disabled={saving || !meta.has_unpublished_changes}
+        <button data-write className="a-btn a-btn-ghost" disabled={saving || !meta.has_unpublished_changes}
           onClick={() => setConfirmDiscard(true)}><Undo2 size={16} /> Discard draft</button>
-        <button className="a-btn a-btn-ghost" disabled={saving || !dirty} onClick={() => save(false)}>
+        <button data-write className="a-btn a-btn-ghost" disabled={saving || !dirty} onClick={() => save(false)}>
           <Save size={16} /> Save draft</button>
-        <button className="a-btn a-btn-primary" disabled={saving || !!Object.keys(validationErrors).length}
+        <button data-write className="a-btn a-btn-primary" disabled={saving || !!Object.keys(validationErrors).length}
           onClick={() => save(true)}><Rocket size={16} /> Publish</button>
       </div>
     </div>
@@ -267,13 +267,13 @@ export default function FooterAdmin() {
         sno={false}
         toolbar={<div className="a-toolbar-right">
           <span className="a-text-muted a-text-sm">{socialRows.length} profile{socialRows.length === 1 ? "" : "s"}</span>
-          <button className="a-btn a-btn-primary" onClick={openAddSocial} disabled={socialRows.length >= 30}>
+          <button data-write className="a-btn a-btn-primary" onClick={openAddSocial} disabled={socialRows.length >= 30}>
             <Plus size={16} /> Add social link
           </button>
         </div>}
         actions={(item) => <>
-          <button className="a-action-btn" title="Edit social link" onClick={() => openEditSocial(item)}><Pencil size={15} /></button>
-          <button className="a-action-btn danger" title="Remove social link" onClick={() => setRemoveSocialId(item.id)}><Trash2 size={15} /></button>
+          <button data-write className="a-action-btn" title="Edit social link" onClick={() => openEditSocial(item)}><Pencil size={15} /></button>
+          <button data-write className="a-action-btn danger" title="Remove social link" onClick={() => setRemoveSocialId(item.id)}><Trash2 size={15} /></button>
         </>}
       />
     </Section>

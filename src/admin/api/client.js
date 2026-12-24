@@ -6,7 +6,20 @@ export function setToken(t) { _token = t; }
 export function getToken() { return _token || localStorage.getItem("av_admin_token"); }
 export function clearToken() { _token = null; localStorage.removeItem("av_admin_token"); }
 
+// A Viewer account is read-only. The CMS refuses its writes (403); the panel
+// refuses them first, so a control that slipped through never sends one.
+// Signing in and out and the viewer's own account (/auth/...) stay open.
+let _readOnly = false;
+export function setReadOnly(on) { _readOnly = Boolean(on); }
+export const VIEW_ONLY_MESSAGE = "This is a view-only account: changes are not allowed.";
+
 async function request(method, path, body, opts = {}) {
+  if (_readOnly && method !== "GET" && !path.startsWith("/auth/")) {
+    const err = new Error(VIEW_ONLY_MESSAGE);
+    err.status = 403;
+    err.code = "FORBIDDEN";
+    throw err;
+  }
   const token = getToken();
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const headers = isFormData ? {} : { "Content-Type": "application/json" };

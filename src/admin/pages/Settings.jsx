@@ -59,7 +59,7 @@ export default function Settings() {
           <h1 className="a-page-title">Website Settings</h1>
           <p className="a-page-desc">Configure global website settings</p>
         </div>
-        <button className="a-btn a-btn-primary" onClick={handleSave} disabled={saving}>
+        <button data-write className="a-btn a-btn-primary" onClick={handleSave} disabled={saving}>
           <Save size={16} /> {saving ? "Saving…" : "Save all"}
         </button>
       </div>

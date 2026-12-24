@@ -75,7 +75,7 @@ export default function Contacts() {
         {divisionRows.map((d) => <option key={d.id} value={d.name_mr}>{d.name_mr}</option>)}
       </select>
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/contacts/new")}>
+        <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/contacts/new")}>
           <Plus size={16} /> Add new
         </button>
       </div>
@@ -93,8 +93,8 @@ export default function Contacts() {
       <DataTable columns={columns} rows={data} loading={loading} error={error} meta={meta} onPage={setPage} onPageSize={(n) => { setLimit(n); setPage(1); }} toolbar={toolbar}
         actions={(row) => (
           <>
-            <button className="a-action-btn" onClick={() => navigate(`/admin/contacts/${row.id}/edit`)} title="Edit"><Pencil size={15} /></button>
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete"><Trash2 size={15} /></button>
+            <button data-write className="a-action-btn" onClick={() => navigate(`/admin/contacts/${row.id}/edit`)} title="Edit"><Pencil size={15} /></button>
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete"><Trash2 size={15} /></button>
           </>
         )}
       />

@@ -1,7 +1,10 @@
 // The three administrative tiers, mirroring the CMS's src/lib/scope.js.
 // The server enforces every boundary; this only decides what the panel offers.
 
-export const STATE_ROLES = ["superadmin", "admin", "state_coordinator"];
+// viewer is state level and read-only: it sees what an admin sees and may
+// download every export, but the panel offers it no change and the CMS
+// refuses every write it sends (403).
+export const STATE_ROLES = ["superadmin", "admin", "state_coordinator", "viewer"];
 
 export const ROLE_LABELS = {
   superadmin: "Super Admin",
@@ -9,11 +12,13 @@ export const ROLE_LABELS = {
   state_coordinator: "State Coordinator",
   division_manager: "Divisional Manager",
   district_manager: "District Manager",
+  viewer: "Viewer",
 };
 
-export const ASSIGNABLE_ROLES = ["state_coordinator", "division_manager", "district_manager", "admin", "superadmin"];
+export const ASSIGNABLE_ROLES = ["state_coordinator", "division_manager", "district_manager", "admin", "viewer", "superadmin"];
 
 export const isStateRole = (role) => STATE_ROLES.includes(role);
+export const isViewerRole = (role) => role === "viewer";
 
 // The division and district a manager's screens are fixed to, as strings
 // ready for a <select>: a district manager has both, a division manager the

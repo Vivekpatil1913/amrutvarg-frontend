@@ -231,7 +231,7 @@ export default function MelawaForm() {
                 <input type="checkbox" className="a-checkbox" checked={form.is_active} onChange={(e) => set({ is_active: e.target.checked })} />
                 Show on the website ticker
               </label>
-              <button className="a-btn a-btn-primary" type="submit" disabled={saving} style={{ width: "100%", marginTop: "1rem" }}>
+              <button data-write className="a-btn a-btn-primary" type="submit" disabled={saving} style={{ width: "100%", marginTop: "1rem" }}>
                 <Save size={15} /> {saving ? "Saving…" : isNew ? "Publish melawa" : "Save changes"}
               </button>
             </Section>

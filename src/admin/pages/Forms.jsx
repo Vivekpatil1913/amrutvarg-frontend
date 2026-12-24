@@ -221,7 +221,7 @@ export default function Forms() {
             <button className="a-action-btn" onClick={() => setViewRow(row)} title="View">
               <Eye size={15} />
             </button>
-            <button className="a-action-btn" onClick={() => openEdit(row)} title="Edit configuration">
+            <button data-write className="a-action-btn" onClick={() => openEdit(row)} title="Edit configuration">
               <Pencil size={15} />
             </button>
           </>
@@ -268,14 +268,14 @@ export default function Forms() {
                <>
                  <button className="a-btn a-btn-ghost" onClick={() => setEditRow(null)}>Cancel</button>
                  {editRow?.has_unpublished_changes && (
-                   <button className="a-btn a-btn-ghost" onClick={() => setConfirmDiscard(editRow.key)}>
+                   <button data-write className="a-btn a-btn-ghost" onClick={() => setConfirmDiscard(editRow.key)}>
                      <Undo2 size={15} /> Discard draft
                    </button>
                  )}
-                 <button className="a-btn a-btn-secondary" onClick={saveDraft} disabled={saving}>
+                 <button data-write className="a-btn a-btn-secondary" onClick={saveDraft} disabled={saving}>
                    <Save size={16} /> Save draft
                  </button>
-                 <button className="a-btn a-btn-primary" onClick={() => publish(editRow.key, draft)} disabled={saving}>
+                 <button data-write className="a-btn a-btn-primary" onClick={() => publish(editRow.key, draft)} disabled={saving}>
                    <Rocket size={16} /> {saving ? "Publishing…" : "Publish"}
                  </button>
                </>

@@ -18,7 +18,7 @@ import { errorMessage } from "../lib/errors.js";
 // at once.
 
 const EMPTY = { name: "", email: "", phone: "", role: "district_manager", vibhag_id: "", district_id: "", password: "", is_active: true };
-const ROLE_TONE = { superadmin: "bad", admin: "bad", state_coordinator: "accent", division_manager: "info", district_manager: "ok" };
+const ROLE_TONE = { superadmin: "bad", admin: "bad", state_coordinator: "accent", division_manager: "info", district_manager: "ok", viewer: "neutral" };
 
 function UserForm({ initial, onClose, onSaved, self, canSuperadmin }) {
   const toast = useToast();
@@ -82,7 +82,7 @@ function UserForm({ initial, onClose, onSaved, self, canSuperadmin }) {
         <Field label={isNew ? "Password" : "New password"} required={isNew} error={errors.password} hint={isNew ? null : "Leave blank to keep the current password"}>
           <input className="a-input" type="password" autoComplete="new-password" value={form.password} onChange={(e) => set({ password: e.target.value })} />
         </Field>
-        <Field label="Role" required error={errors.role} hint={self ? "You cannot change your own role" : null}>
+        <Field label="Role" required error={errors.role} hint={self ? "You cannot change your own role" : form.role === "viewer" ? "Read-only: sees everything an Admin sees and can download exports, but cannot change anything" : null}>
           <select className="a-input" value={form.role} disabled={self} onChange={(e) => set({ role: e.target.value, vibhag_id: "", district_id: "" })}>
             {ASSIGNABLE_ROLES
               .filter((r) => r !== "superadmin" || canSuperadmin)
@@ -155,7 +155,7 @@ export default function Users() {
         {ASSIGNABLE_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
       </select>
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-primary" onClick={() => setEditing(EMPTY)}><Plus size={16} /> Add user</button>
+        <button data-write className="a-btn a-btn-primary" onClick={() => setEditing(EMPTY)}><Plus size={16} /> Add user</button>
       </div>
     </>
   );
@@ -178,7 +178,7 @@ export default function Users() {
         onPageSize={(n) => { setLimit(n); setPage(1); }}
         toolbar={toolbar}
         actions={(row) => (row.role === "superadmin" && me?.role !== "superadmin" ? null : (
-          <button className="a-action-btn" title="Edit" onClick={() => setEditing({
+          <button data-write className="a-action-btn" title="Edit" onClick={() => setEditing({
             ...EMPTY, ...row, phone: row.phone || "", password: "",
             vibhag_id: row.vibhag_id ?? "", district_id: row.district_id ?? "",
           })}>

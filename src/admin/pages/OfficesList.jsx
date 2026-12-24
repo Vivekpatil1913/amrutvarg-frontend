@@ -113,7 +113,7 @@ export default function OfficesList() {
                value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
       </div>
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/offices/new")}>
+        <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/offices/new")}>
           <Plus size={16} /> Add District Office
         </button>
       </div>
@@ -156,10 +156,10 @@ export default function OfficesList() {
                 <ExternalLink size={15} />
               </a>
             )}
-            <button className="a-action-btn" onClick={() => navigate(`/admin/offices/${row.id}/edit`)} title="Edit">
+            <button data-write className="a-action-btn" onClick={() => navigate(`/admin/offices/${row.id}/edit`)} title="Edit">
               <Pencil size={15} />
             </button>
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
               <Trash2 size={15} />
             </button>
           </>

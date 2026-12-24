@@ -593,7 +593,7 @@ function VargForm() {
                 : <span className="a-field-note">Lower numbers come first.</span>}
             </div>
             {!isNew && (
-              <button className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDelete(true)}>
+              <button data-write className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDelete(true)}>
                 <Trash2 size={15} /> Delete this varg
               </button>
             )}
@@ -614,7 +614,7 @@ function VargForm() {
         </span>
         <div className="a-flex a-gap-2">
           <button className="a-btn a-btn-ghost" onClick={back}>Cancel</button>
-          <button className="a-btn a-btn-primary" onClick={save} disabled={saving || invalid}>
+          <button data-write className="a-btn a-btn-primary" onClick={save} disabled={saving || invalid}>
             <Save size={16} /> {saving ? "Saving…" : isNew ? "Create varg" : "Save varg"}
           </button>
         </div>

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pencil, ExternalLink } from "lucide-react";
+import { ArrowLeft, Download, Pencil, ExternalLink } from "lucide-react";
 import { api } from "../api/client.js";
 import { Badge } from "../components/ui/Badge.jsx";
 import { useToast } from "../components/ui/Toast.jsx";
 import { mediaSrc } from "../../services/mediaUrl.js";
 import StudentsTable from "../components/StudentsTable.jsx";
 import { errorMessage } from "../lib/errors.js";
+import { useCanEdit } from "../context/AdminAuthContext.jsx";
 
 // Read-only view of one Amrut Varg, as it is stored.
 
@@ -41,6 +42,21 @@ export default function VargView() {
   const [varg, setVarg] = useState(null);
   const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState({ loading: true, rows: [], error: "" });
+  const [downloading, setDownloading] = useState("");
+  const canEdit = useCanEdit();
+
+  // The same student export as the edit page's Bulk Download, here so a
+  // read-only Viewer can download it too.
+  async function downloadStudents(format) {
+    setDownloading(format);
+    try {
+      await api.download(`/admin/vargs/${id}/students/export?format=${format}`, `amrut-varg-${id}-students.${format}`);
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not download the students"));
+    } finally {
+      setDownloading("");
+    }
+  }
 
   useEffect(() => {
     let live = true;
@@ -100,7 +116,7 @@ export default function VargView() {
               <ExternalLink size={16} /> View on site
             </a>
           )}
-          <button className="a-btn a-btn-primary" onClick={() => navigate(`/admin/vargs/${varg.id}/edit`)}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => navigate(`/admin/vargs/${varg.id}/edit`)}>
             <Pencil size={16} /> Edit
           </button>
         </div>
@@ -139,7 +155,20 @@ export default function VargView() {
           </Section>
 
           <Section title={`Students (${students.loading ? "…" : students.rows.length})`}
-                   desc="Uploaded through Bulk Import. Use Edit to upload more, download or delete.">
+                   desc={canEdit ? "Uploaded through Bulk Import. Use Edit to upload more or delete." : "Uploaded through Bulk Import."}>
+            {students.rows.length > 0 && (
+              <div className="av-students-toolbar" style={{ marginBottom: 12 }}>
+                <span className="av-students-group">
+                  <span className="a-text-xs a-text-muted">Download students</span>
+                  {["xlsx", "csv"].map((format) => (
+                    <button key={format} type="button" className="a-btn a-btn-secondary a-btn-sm" disabled={!!downloading}
+                            onClick={() => downloadStudents(format)}>
+                      <Download size={14} /> {downloading === format ? "Downloading…" : `.${format}`}
+                    </button>
+                  ))}
+                </span>
+              </div>
+            )}
             {students.error ? (
               <p className="a-field-error" role="alert">{students.error}</p>
             ) : students.loading ? (

@@ -1,3 +1,4 @@
+import { useCanEdit } from "../context/AdminAuthContext.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Save, Paperclip, Trash2 } from "lucide-react";
@@ -48,6 +49,7 @@ export default function SubmissionDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const canEdit = useCanEdit();
   const [row, setRow] = useState(null);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ status: "", notes: "" });
@@ -131,7 +133,7 @@ export default function SubmissionDetail() {
             <ArrowLeft size={16} /> Back
           </button>
           {!row.deleted_at && (
-            <button className="a-btn a-btn-danger" onClick={() => setConfirmDelete(true)}>
+            <button data-write className="a-btn a-btn-danger" onClick={() => setConfirmDelete(true)}>
               <Trash2 size={16} /> Delete
             </button>
           )}
@@ -184,7 +186,8 @@ export default function SubmissionDetail() {
             </Line>
           </Panel>
 
-          <Panel title="Review" desc="The only part of this record you can change.">
+          <Panel title="Review" desc={canEdit ? "The only part of this record you can change." : "View only: your role cannot change it."}>
+            <fieldset disabled={!canEdit} className="a-plain-fieldset">
             <div className="a-field">
               <label className="a-label">Status</label>
               <select className="a-input" value={form.status}
@@ -198,9 +201,10 @@ export default function SubmissionDetail() {
                         placeholder="Optional notes"
                         onChange={(e) => setForm({ ...form, notes: e.target.value })} />
             </div>
-            <button className="a-btn a-btn-primary" onClick={save} disabled={saving || !dirty}>
+            <button data-write className="a-btn a-btn-primary" onClick={save} disabled={saving || !dirty}>
               <Save size={16} /> {saving ? "Saving…" : "Save changes"}
             </button>
+            </fieldset>
           </Panel>
         </aside>
       </div>

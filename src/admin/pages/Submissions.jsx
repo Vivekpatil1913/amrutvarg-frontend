@@ -82,7 +82,7 @@ export default function Submissions() {
       </select>
       <EntrySourceFilter value={entrySource} onChange={(v) => { setEntrySource(v); setPage(1); }} />
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-primary" onClick={() => setImporting(true)}>
+        <button data-write className="a-btn a-btn-primary" onClick={() => setImporting(true)}>
           <FileSpreadsheet size={15} /> Bulk Import Students
         </button>
       </div>
@@ -104,7 +104,7 @@ export default function Submissions() {
             <button className="a-action-btn" onClick={() => navigate(`/admin/submissions/${row.id}`)} title="View">
               <Eye size={15} />
             </button>
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
                 <Trash2 size={15} />
               </button>
           </>

@@ -101,7 +101,7 @@ export default function YashogathaStoryView() {
               <ExternalLink size={16} /> View on site
             </a>
           )}
-          <button className="a-btn a-btn-primary" onClick={() => navigate(`/admin/yashogatha/${story.id}/edit`)}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => navigate(`/admin/yashogatha/${story.id}/edit`)}>
             <Pencil size={16} /> Edit
           </button>
         </div>

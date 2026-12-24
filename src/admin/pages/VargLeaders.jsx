@@ -5,17 +5,33 @@ import { api, buildQuery } from "../api/client.js";
 import StudentsTable, { vargLabel } from "../components/StudentsTable.jsx";
 import { errorMessage } from "../lib/errors.js";
 
-// Amrut Varg Leaders, as the uploaded student sheets name them (the Leader
-// column of the bulk import). Every unique leader is listed once; under each,
-// every varg they lead is its own entry, never merged, and opens a page with
-// only that varg's students for that leader. A search by leader name also
-// lists every matching student, with all eight fields and their varg.
+// Amrut Varg Leaders. "Pramukh" (प्रमुख) is Marathi for Leader: a leader is
+// the Leader column of an uploaded student sheet, or the Pramukh (in-charge)
+// of an Amrut Varg Activity record; the same name in both is one leader.
+// Every unique leader is listed once; under each, every varg they lead is its
+// own entry, never merged, and opens a page with only that varg's students
+// for that leader. A search by leader name, in English or Marathi (it matches
+// across scripts), also lists every matching student, with all eight fields
+// and their varg.
 //
 // The CMS (backend src/modules/vargs/leaders.routes.js) confines all of it to
 // the signed-in officer's jurisdiction; a Super Admin sees the whole state.
 
 const NUMBER = new Intl.NumberFormat("en-IN");
 const fmt = (n) => (n == null ? "—" : NUMBER.format(n));
+
+// Where a leader / varg entry was recorded.
+const sourceText = (sources = []) =>
+  [sources.includes("students") && "Student records", sources.includes("activity") && "Activity (Pramukh)"].filter(Boolean).join(" + ");
+
+// Students of a leader or entry: the uploaded records where there are any,
+// else the headcount the activity reported; the part that was only reported
+// is said so.
+function studentsText(students, recorded) {
+  const reported = students - (recorded || 0);
+  const note = !reported ? "" : !recorded ? " (reported)" : ` (${fmt(reported)} reported)`;
+  return `${fmt(students)} student${students === 1 ? "" : "s"}${note}`;
+}
 
 export const leaderVargPath = (leader, vargId) => `/admin/varg-leaders/${vargId}${buildQuery({ leader })}`;
 
@@ -64,26 +80,35 @@ function LeaderCard({ leader, open, onToggle }) {
         </span>
         <span className="av-leader-counts">
           <span className="av-count-badge">{fmt(leader.varg_count)} Amrut Varg{leader.varg_count === 1 ? "" : "s"}</span>
-          <span className="av-count-badge av-count-badge--soft">{fmt(leader.student_count)} student{leader.student_count === 1 ? "" : "s"}</span>
+          <span className="av-count-badge av-count-badge--soft">{studentsText(leader.students, leader.student_count)}</span>
         </span>
       </button>
       {open && (
         <ul className="av-leader-vargs">
-          {leader.vargs.map((v, i) => (
-            <li key={v.varg_id}>
-              <Link to={leaderVargPath(leader.name, v.varg_id)} className="av-leader-varg">
+          {leader.vargs.map((v, i) => {
+            const body = (
+              <>
                 <span className="av-leader-varg-no">Amrut Varg {i + 1}</span>
                 <span className="av-leader-varg-name">
                   <strong>{vargLabel(v)}</strong>
                   <span className="a-row-sub">
-                    #{v.varg_id} · {[v.location_name, v.taluka, v.district_en || v.district_mr].filter(Boolean).join(", ") || "Place not given"}
+                    {v.varg_id ? `#${v.varg_id} · ` : ""}
+                    {[v.location_name, v.taluka, v.district_en || v.district_mr].filter(Boolean).join(", ") || "Place not given"}
+                    {" · "}{sourceText(v.sources)}
                   </span>
                 </span>
-                <span className="av-count-badge av-count-badge--soft">{fmt(v.students)} student{v.students === 1 ? "" : "s"}</span>
-                <ChevronRight size={16} className="a-text-muted" />
-              </Link>
-            </li>
-          ))}
+                <span className="av-count-badge av-count-badge--soft">{studentsText(v.students, v.recorded)}</span>
+                {v.varg_id ? <ChevronRight size={16} className="a-text-muted" /> : <span style={{ width: 16 }} />}
+              </>
+            );
+            return (
+              <li key={v.key}>
+                {v.varg_id
+                  ? <Link to={leaderVargPath(leader.name, v.varg_id)} className="av-leader-varg">{body}</Link>
+                  : <div className="av-leader-varg">{body}</div>}
+              </li>
+            );
+          })}
         </ul>
       )}
     </li>
@@ -147,8 +172,8 @@ export default function VargLeaders() {
         <div>
           <h1 className="a-page-title">Amrut Varg Leaders</h1>
           <p className="a-page-desc">
-            Every unique Leader named in the uploaded student sheets, with each Amrut Varg they lead listed separately.
-            Open a varg to see only its students.
+            Every unique Leader (प्रमुख), from the uploaded student sheets and the Pramukh of Amrut Varg Activities,
+            with each Amrut Varg they lead listed separately. Open a varg to see only its students.
           </p>
         </div>
         <button className="a-btn a-btn-ghost a-btn-sm" onClick={() => setReload((n) => n + 1)} disabled={leaders.loading}>
@@ -157,18 +182,23 @@ export default function VargLeaders() {
       </div>
 
       <div className="a-stat-grid dash-stat-grid dash-stat-grid--3">
-        <Tile icon={UserCheck} color="#DC2626" label="Total Leaders" value={fmt(t?.leaders)} sub="Unique Leader names in student records" />
+        <Tile icon={UserCheck} color="#DC2626" label="Total Leaders" value={fmt(t?.leaders)}
+              sub={t ? `${fmt(t.leaders_from_students)} in student records · ${fmt(t.leaders_from_activities)} Activity Pramukhs` : null} />
         <Tile icon={MapPin} color="#2563eb" label="Amrut Vargs with Leaders" value={fmt(t?.vargs_with_leaders)}
               sub={t ? `of ${fmt(t.vargs)} Amrut Vargs in all` : null} />
-        <Tile icon={GraduationCap} color="#16a36a" label="Students" value={fmt(t?.students)}
-              sub={t ? `${fmt(t.students_with_leaders)} with a Leader${t.students_without_leader ? ` · ${fmt(t.students_without_leader)} without (older uploads)` : ""}` : null} />
+        <Tile icon={GraduationCap} color="#16a36a" label="Students" value={fmt(t?.students_combined)}
+              sub={t ? [
+                `${fmt(t.students_with_leaders)} in student records`,
+                `${fmt(t.students_reported)} reported on Activities`,
+                t.students_without_leader ? `${fmt(t.students_without_leader)} uploaded without a Leader` : "",
+              ].filter(Boolean).join(" · ") : null} />
       </div>
 
       <section className="a-card a-panel">
         <div className="a-panel-body">
           <div className="a-search-wrap av-leader-search">
             <Search className="a-search-icon" size={16} />
-            <input className="a-search" type="search" placeholder="Search by Leader name…" value={search} maxLength={100}
+            <input className="a-search" type="search" placeholder="Search by Leader name, in English or मराठी…" value={search} maxLength={100}
                    aria-label="Search by Leader name" onChange={(e) => setSearch(e.target.value)} />
           </div>
 
@@ -178,7 +208,7 @@ export default function VargLeaders() {
             <p className="a-text-muted a-text-sm">Loading leaders…</p>
           ) : !list.length ? (
             <p className="a-text-muted a-text-sm av-leaders-empty">
-              {q ? `No Leader matches “${q}”.` : "No Leader is on record yet. Leaders appear once students are uploaded with the Leader column filled in."}
+              {q ? `No Leader matches “${q}”.` : "No Leader is on record yet. Leaders appear once students are uploaded with the Leader column filled in, or an Amrut Varg Activity names its Pramukh."}
             </p>
           ) : (
             <>

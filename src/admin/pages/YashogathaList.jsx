@@ -1,3 +1,4 @@
+import { useCanEdit } from "../context/AdminAuthContext.jsx";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2, Search, Eye, Settings, Star, Clapperboard } from "lucide-react";
@@ -25,6 +26,7 @@ const fmtStamp = (v) => (v ? new Date(v).toLocaleDateString("en-IN") : "—");
 
 export default function YashogathaList() {
   const navigate = useNavigate();
+  const canEdit = useCanEdit();
   const toast = useToast();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -135,8 +137,8 @@ export default function YashogathaList() {
     {
       key: "featured", label: "Featured",
       render: (v, row) => (
-        <button type="button" className="a-action-btn"
-                title={v ? "Featured — click to unfeature" : "Not featured — click to feature"}
+        <button type="button" className="a-action-btn" disabled={!canEdit}
+                title={!canEdit ? (v ? "Featured" : "Not featured") : v ? "Featured — click to unfeature" : "Not featured — click to feature"}
                 onClick={() => toggle(row, "featured")}>
           <Star size={15} style={{ fill: v ? "currentColor" : "none", color: v ? "var(--a-warn)" : "var(--a-muted)" }} />
         </button>
@@ -172,10 +174,10 @@ export default function YashogathaList() {
         {/* Video stories live in the Videos & Reels module rather than in a
             second video library of their own. Without this button an editor
             standing on the Yashogatha screen has no way of knowing that. */}
-        <button className="a-btn a-btn-ghost" onClick={() => navigate("/admin/videos/new?category=success")}>
+        <button data-write className="a-btn a-btn-ghost" onClick={() => navigate("/admin/videos/new?category=success")}>
           <Clapperboard size={16} /> Add video story
         </button>
-        <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/yashogatha/new")}>
+        <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/yashogatha/new")}>
           <Plus size={16} /> Add Yashogatha
         </button>
       </div>
@@ -216,10 +218,10 @@ export default function YashogathaList() {
             <button className="a-action-btn" onClick={() => navigate(`/admin/yashogatha/${row.id}`)} title="View">
               <Eye size={15} />
             </button>
-            <button className="a-action-btn" onClick={() => navigate(`/admin/yashogatha/${row.id}/edit`)} title="Edit">
+            <button data-write className="a-action-btn" onClick={() => navigate(`/admin/yashogatha/${row.id}/edit`)} title="Edit">
               <Pencil size={15} />
             </button>
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
               <Trash2 size={15} />
             </button>
           </>

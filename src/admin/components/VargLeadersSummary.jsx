@@ -23,9 +23,9 @@ export function VargLeadersSummary() {
   const t = state.totals;
   const v = (n) => (state.loading ? "—" : NUMBER.format(n ?? 0));
   const items = [
-    { label: "Total Leaders", value: v(t?.leaders), icon: UserCheck, color: "#DC2626", sub: "Unique Leader names" },
-    { label: "Amrut Vargs", value: v(t?.vargs), icon: MapPin, color: "#2563eb", sub: t ? `${NUMBER.format(t.vargs_with_leaders)} with Leader-mapped students` : null },
-    { label: "Students", value: v(t?.students), icon: GraduationCap, color: "#16a36a", sub: t ? `${NUMBER.format(t.students_with_leaders)} mapped to a Leader` : null },
+    { label: "Total Leaders", value: v(t?.leaders), icon: UserCheck, color: "#DC2626", sub: t ? `${NUMBER.format(t.leaders_from_students)} in student records · ${NUMBER.format(t.leaders_from_activities)} Activity Pramukhs` : null },
+    { label: "Amrut Vargs", value: v(t?.vargs), icon: MapPin, color: "#2563eb", sub: t ? `${NUMBER.format(t.vargs_with_leaders)} with a Leader` : null },
+    { label: "Students", value: v(t?.students_combined), icon: GraduationCap, color: "#16a36a", sub: t ? `${NUMBER.format(t.students_with_leaders)} in student records · ${NUMBER.format(t.students_reported)} reported on Activities` : null },
   ];
 
   return (
@@ -34,7 +34,7 @@ export function VargLeadersSummary() {
         <div>
           <span className="dash-eyebrow av-red">AMRUT VARG LEADERS · BULK IMPORT</span>
           <h2 id="av-leader-summary-title">Leaders from student records</h2>
-          <p>Unique Leaders named in the Bulk Import student sheets, the Amrut Vargs and students mapped to them</p>
+          <p>Unique Leaders (प्रमुख) from the Bulk Import student sheets and the Pramukh of Amrut Varg Activities, with their Amrut Vargs and students</p>
         </div>
       </header>
       {state.error ? (

@@ -89,7 +89,7 @@ export default function YashogathaView() {
           <button className="a-btn a-btn-secondary" onClick={() => navigate("/admin/yashogatha")}>
             <ArrowLeft size={16} /> Back to list
           </button>
-          <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/yashogatha/settings")}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/yashogatha/settings")}>
             <Pencil size={16} /> Edit
           </button>
         </div>

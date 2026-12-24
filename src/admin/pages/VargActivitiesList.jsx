@@ -212,10 +212,10 @@ export default function VargActivitiesList() {
       </div>
       <div className="a-toolbar-right av-toolbar-actions">
         <a className="a-btn a-btn-secondary" href="/amrut-varg" target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /> Public page</a>
-        <button className="a-btn a-btn-secondary" onClick={() => setImporting(true)}>
+        <button data-write className="a-btn a-btn-secondary" onClick={() => setImporting(true)}>
           <FileSpreadsheet size={15} /> Import Excel
         </button>
-        <button className="a-btn a-btn-secondary" onClick={() => setEditing("new")}>
+        <button data-write className="a-btn a-btn-secondary" onClick={() => setEditing("new")}>
           <Plus size={15} /> Add Activity
         </button>
         <button className="a-btn a-btn-primary" onClick={exportCsv} disabled={exporting}>
@@ -273,15 +273,16 @@ export default function VargActivitiesList() {
           toolbar={toolbar}
           actions={(row) => (
             <>
-              <button className="a-action-btn" onClick={() => setEditing(row)} title="Edit" aria-label="Edit">
+              <button data-write className="a-action-btn" onClick={() => setEditing(row)} title="Edit" aria-label="Edit">
                 <Pencil size={15} /><span className="av-action-text">Edit</span>
               </button>
               {(row.photos?.length ?? 0) < ACTIVITY_PHOTO_MAX && (
-                <button className="a-action-btn" onClick={() => setPhotoRecord(row)} title="Add photos" aria-label="Add photos">
+                <button data-write className="a-action-btn" onClick={() => setPhotoRecord(row)} title="Add photos" aria-label="Add photos">
                   <ImagePlus size={15} /><span className="av-action-text">Photos</span>
                 </button>
               )}
               <button
+                data-write
                 className="a-action-btn"
                 onClick={() => toggleActive(row)}
                 disabled={saving || (!row.is_active && !hasPhotos(row))}
@@ -291,7 +292,7 @@ export default function VargActivitiesList() {
                 {row.is_active ? <EyeOff size={15} /> : <Eye size={15} />}
                 <span className="av-action-text">{row.is_active ? "Hide" : "Show"}</span>
               </button>
-              <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete" aria-label="Delete">
+              <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete" aria-label="Delete">
                 <Trash2 size={15} /><span className="av-action-text">Delete</span>
               </button>
             </>

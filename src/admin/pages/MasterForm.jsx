@@ -408,7 +408,7 @@ function MasterFormInner({ cfg, id }) {
                        onBlur={() => touch("display_order")} />
               </Field>
               {!isNew && (
-                <button type="button" className="a-btn a-btn-ghost a-btn-sm a-mt-1"
+                <button data-write type="button" className="a-btn a-btn-ghost a-btn-sm a-mt-1"
                         onClick={() => setConfirmDelete(true)}>
                   <Trash2 size={15} /> Delete this {cfg.label.toLowerCase()}
                 </button>
@@ -423,7 +423,7 @@ function MasterFormInner({ cfg, id }) {
           </span>
           <div className="a-flex a-gap-2">
             <button type="button" className="a-btn a-btn-ghost" onClick={back}>Cancel</button>
-            <button type="submit" className="a-btn a-btn-primary" disabled={saving}>
+            <button data-write type="submit" className="a-btn a-btn-primary" disabled={saving}>
               <Save size={16} /> {saving ? "Saving…" : isNew ? `Create ${cfg.label.toLowerCase()}` : `Save ${cfg.label.toLowerCase()}`}
             </button>
           </div>

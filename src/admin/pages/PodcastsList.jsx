@@ -167,7 +167,7 @@ export default function PodcastsList() {
         <option value="false">Draft</option>
       </select>
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/podcasts/new")}>
+        <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/podcasts/new")}>
           <Plus size={16} /> Add Podcast
         </button>
       </div>
@@ -196,10 +196,10 @@ export default function PodcastsList() {
             <button className="a-action-btn" onClick={() => setViewRow(row)} title="View">
               <Eye size={15} />
             </button>
-            <button className="a-action-btn" onClick={() => navigate(`/admin/podcasts/${row.id}/edit`)} title="Edit">
+            <button data-write className="a-action-btn" onClick={() => navigate(`/admin/podcasts/${row.id}/edit`)} title="Edit">
               <Pencil size={15} />
             </button>
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
               <Trash2 size={15} />
             </button>
           </>
@@ -214,7 +214,7 @@ export default function PodcastsList() {
         footer={
           <>
             <button className="a-btn a-btn-ghost" onClick={() => setViewRow(null)}>Close</button>
-            <button className="a-btn a-btn-primary" onClick={() => navigate(`/admin/podcasts/${viewRow.id}/edit`)}>
+            <button data-write className="a-btn a-btn-primary" onClick={() => navigate(`/admin/podcasts/${viewRow.id}/edit`)}>
               <Pencil size={15} /> Edit
             </button>
           </>

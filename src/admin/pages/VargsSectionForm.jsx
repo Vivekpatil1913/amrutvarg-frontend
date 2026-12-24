@@ -116,7 +116,7 @@ function Row({ index, total, title, onMove, onRemove, children }) {
                   onClick={() => onMove(-1)} title="Move up"><ArrowUp size={15} /></button>
           <button type="button" className="a-action-btn" disabled={index === total - 1}
                   onClick={() => onMove(1)} title="Move down"><ArrowDown size={15} /></button>
-          <button type="button" className="a-action-btn danger" onClick={onRemove}
+          <button data-write type="button" className="a-action-btn danger" onClick={onRemove}
                   title="Remove"><Trash2 size={15} /></button>
         </div>
       </div>
@@ -401,7 +401,7 @@ export default function VargsSectionForm() {
             title="Statistics strip"
             desc="The figures beside the heading. Each is counted live, so it cannot drift from the data."
             action={
-              <button className="a-btn a-btn-secondary a-btn-sm" onClick={addStat}
+              <button data-write className="a-btn a-btn-secondary a-btn-sm" onClick={addStat}
                       disabled={draft.stats.items.length >= LIMITS.stats}>
                 <Plus size={15} /> Add statistic
               </button>
@@ -666,7 +666,7 @@ export default function VargsSectionForm() {
               </div>
             </div>
             {meta.has_unpublished_changes && (
-              <button className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDiscard(true)}>
+              <button data-write className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDiscard(true)}>
                 <Undo2 size={15} /> Discard draft
               </button>
             )}
@@ -686,10 +686,10 @@ export default function VargsSectionForm() {
         </span>
         <div className="a-flex a-gap-2">
           <button className="a-btn a-btn-ghost" onClick={() => navigate("/admin/vargs")}>Cancel</button>
-          <button className="a-btn a-btn-secondary" onClick={() => save()} disabled={saving || !dirty || invalid}>
+          <button data-write className="a-btn a-btn-secondary" onClick={() => save()} disabled={saving || !dirty || invalid}>
             <Save size={16} /> {saving ? "Saving…" : "Save draft"}
           </button>
-          <button className="a-btn a-btn-primary" onClick={() => save({ thenPublish: true })} disabled={saving || invalid}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => save({ thenPublish: true })} disabled={saving || invalid}>
             <Rocket size={16} /> {saving ? "Publishing…" : "Publish"}
           </button>
         </div>

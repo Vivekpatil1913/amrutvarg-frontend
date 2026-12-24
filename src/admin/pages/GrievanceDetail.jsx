@@ -1,3 +1,4 @@
+import { useCanEdit } from "../context/AdminAuthContext.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Paperclip, Send, Star } from "lucide-react";
@@ -59,6 +60,7 @@ export default function GrievanceDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const canEdit = useCanEdit();
   const [ticket, setTicket] = useState(null);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ status: "", note: "", action_taken_notes: "" });
@@ -175,16 +177,17 @@ export default function GrievanceDetail() {
                 </li>
               ))}
             </ol>
-            <form className="a-timeline-note" onSubmit={addNote}>
+            <form data-write className="a-timeline-note" onSubmit={addNote}>
               <input className="a-input" placeholder="Add an internal note…" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={4000} />
-              <button className="a-btn a-btn-secondary" type="submit" disabled={!comment.trim()}><Send size={14} /> Add</button>
+              <button data-write className="a-btn a-btn-secondary" type="submit" disabled={!comment.trim()}><Send size={14} /> Add</button>
             </form>
           </Section>
         </div>
 
         <aside className="a-form-side">
-          <Section title="Update status" desc={options.length ? "Every change is recorded in the timeline." : "This ticket is closed."}>
-            {options.length ? (
+          <Section title={canEdit ? "Update status" : "Status"}
+                   desc={!canEdit ? "View only: your role cannot change the status." : options.length ? "Every change is recorded in the timeline." : "This ticket is closed."}>
+            {canEdit && options.length ? (
               <form onSubmit={changeStatus} noValidate>
                 <Field label="New status" required error={errors.status}>
                   <select className="a-input" value={form.status} onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}>

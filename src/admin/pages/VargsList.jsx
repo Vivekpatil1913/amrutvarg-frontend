@@ -211,7 +211,7 @@ export default function VargsList() {
             <Settings size={16} /> Section settings
           </button>
         )}
-        <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/vargs/new")}>
+        <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/vargs/new")}>
           <Plus size={16} /> Add Amrut Varg
         </button>
       </div>
@@ -244,24 +244,24 @@ export default function VargsList() {
             <button className="a-action-btn" onClick={() => navigate(`/admin/vargs/${row.id}`)} title="View">
               <Eye size={15} />
             </button>
-            <button className="a-action-btn" onClick={() => navigate(`/admin/vargs/${row.id}/edit`)} title="Edit">
+            <button data-write className="a-action-btn" onClick={() => navigate(`/admin/vargs/${row.id}/edit`)} title="Edit">
               <Pencil size={15} />
             </button>
             {row.status === "PUBLISHED" ? (
               <>
-                <button className="a-action-btn" onClick={() => startModeration(row, "flag")} title="Flag for correction">
+                <button data-write className="a-action-btn" onClick={() => startModeration(row, "flag")} title="Flag for correction">
                   <Flag size={15} />
                 </button>
-                <button className="a-action-btn" onClick={() => startModeration(row, "unpublish")} title="Unpublish">
+                <button data-write className="a-action-btn" onClick={() => startModeration(row, "unpublish")} title="Unpublish">
                   <EyeOff size={15} />
                 </button>
               </>
             ) : (
-              <button className="a-action-btn" onClick={() => startModeration(row, "publish")} title="Publish">
+              <button data-write className="a-action-btn" onClick={() => startModeration(row, "publish")} title="Publish">
                 <CheckCircle2 size={15} />
               </button>
             )}
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
               <Trash2 size={15} />
             </button>
           </>

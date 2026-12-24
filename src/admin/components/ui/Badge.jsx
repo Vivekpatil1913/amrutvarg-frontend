@@ -1,3 +1,4 @@
+import { useCanEdit } from "../../context/AdminAuthContext.jsx";
 export function Badge({ tone = "neutral", children }) {
   const toneMap = {
     ok: "a-badge-ok",
@@ -12,6 +13,15 @@ export function Badge({ tone = "neutral", children }) {
 }
 
 export function Switch({ on, onToggle, disabled }) {
+  const readOnly = !useCanEdit();
+  if (readOnly) {
+    return (
+      <span role="switch" aria-checked={on} aria-readonly="true" className={`a-switch-track a-switch-readonly ${on ? "on" : ""}`}
+            title={on ? "Active (view only)" : "Inactive (view only)"}>
+        <span className="a-switch-thumb" />
+      </span>
+    );
+  }
   return (
     <button
       type="button"

@@ -150,7 +150,7 @@ export default function Announcements() {
         {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
       </select>
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/announcements/new")}>
+        <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/announcements/new")}>
           <Plus size={16} /> Add new
         </button>
       </div>
@@ -181,11 +181,11 @@ export default function Announcements() {
             <button className="a-action-btn" onClick={() => openView(row)} title="View">
               <Eye size={15} />
             </button>
-            <button className="a-action-btn"
+            <button data-write className="a-action-btn"
                     onClick={() => navigate(`/admin/announcements/${row.id}/edit`)} title="Edit">
               <Pencil size={15} />
             </button>
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
               <Trash2 size={15} />
             </button>
           </>
@@ -201,7 +201,7 @@ export default function Announcements() {
         footer={
           <>
             <button className="a-btn a-btn-ghost" onClick={() => setViewRow(null)}>Close</button>
-            <button className="a-btn a-btn-primary"
+            <button data-write className="a-btn a-btn-primary"
                     onClick={() => navigate(`/admin/announcements/${viewRow.id}/edit`)}>
               <Pencil size={15} /> Edit
             </button>

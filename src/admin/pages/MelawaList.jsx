@@ -98,7 +98,7 @@ export default function MelawaList() {
       </select>
       <div className="a-toolbar-right">
         <a className="a-btn a-btn-secondary" href="/melawa" target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /> Public page</a>
-        <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/melawa/new")}><Plus size={16} /> Announce melawa</button>
+        <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/melawa/new")}><Plus size={16} /> Announce melawa</button>
       </div>
     </>
   );
@@ -122,8 +122,8 @@ export default function MelawaList() {
         toolbar={toolbar}
         actions={(row) => (
           <>
-            <button className="a-action-btn" onClick={() => navigate(`/admin/melawa/${row.id}/edit`)} title="Edit"><Pencil size={15} /></button>
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete"><Trash2 size={15} /></button>
+            <button data-write className="a-action-btn" onClick={() => navigate(`/admin/melawa/${row.id}/edit`)} title="Edit"><Pencil size={15} /></button>
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete"><Trash2 size={15} /></button>
           </>
         )}
       />

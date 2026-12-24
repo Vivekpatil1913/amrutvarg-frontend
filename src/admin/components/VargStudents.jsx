@@ -181,7 +181,7 @@ export default function VargStudents({ vargId = null, staged = [], onStagedChang
       <div className="a-panel-body">
         <div className="av-students-toolbar">
           <input ref={input} type="file" accept=".xlsx,.csv" className="sr-only" onChange={upload} disabled={off} />
-          <button type="button" className="a-btn a-btn-primary a-btn-sm" onClick={() => input.current?.click()} disabled={off}>
+          <button data-write type="button" className="a-btn a-btn-primary a-btn-sm" onClick={() => input.current?.click()} disabled={off}>
             <Upload size={14} /> {busy === "upload" ? "Uploading…" : "Bulk Upload (Excel / CSV)"}
           </button>
           <span className="av-students-group">
@@ -259,7 +259,7 @@ export default function VargStudents({ vargId = null, staged = [], onStagedChang
           <StudentsTable
             students={list}
             actions={(s) => (
-              <button type="button" className="a-action-btn danger" onClick={() => remove(s)} disabled={disabled}
+              <button data-write type="button" className="a-action-btn danger" onClick={() => remove(s)} disabled={disabled}
                       title={saved ? "Delete student" : "Remove from the list"} aria-label={`Delete ${s.full_name}`}>
                 <Trash2 size={15} />
               </button>

@@ -93,7 +93,7 @@ function Row({ index, total, title, onMove, onRemove, children }) {
                   onClick={() => onMove(-1)} title="Move up"><ArrowUp size={15} /></button>
           <button type="button" className="a-action-btn" disabled={index === total - 1}
                   onClick={() => onMove(1)} title="Move down"><ArrowDown size={15} /></button>
-          <button type="button" className="a-action-btn danger" onClick={onRemove}
+          <button data-write type="button" className="a-action-btn danger" onClick={onRemove}
                   title="Remove"><Trash2 size={15} /></button>
         </div>
       </div>
@@ -349,7 +349,7 @@ export default function HeroForm() {
             title="CTA Buttons"
             desc="The first renders as the solid primary action, the second as the outlined one."
             action={draft.ctas.length < 2 && (
-              <button className="a-btn a-btn-secondary a-btn-sm" onClick={() => addItem("ctas", {
+              <button data-write className="a-btn a-btn-secondary a-btn-sm" onClick={() => addItem("ctas", {
                 id: newId("cta"), label_mr: "", label_en: "", icon: "arrowRight",
                 target: targetOptions[0]?.value ?? "#about", enabled: true,
               })}>
@@ -386,7 +386,7 @@ export default function HeroForm() {
             title="Statistics"
             desc="A counted card takes its number from the database, so it can never go stale."
             action={draft.stats.length < 8 && (
-              <button className="a-btn a-btn-secondary a-btn-sm" onClick={() => addItem("stats", {
+              <button data-write className="a-btn a-btn-secondary a-btn-sm" onClick={() => addItem("stats", {
                 id: newId("stat"), label_mr: "", label_en: "", value_mr: "", value_en: "",
                 source: "manual", enabled: true,
               })}>
@@ -451,7 +451,7 @@ export default function HeroForm() {
             title="Quick Navigation"
             desc="The row of shortcut links below the hero."
             action={draft.quicknav.length < 8 && (
-              <button className="a-btn a-btn-secondary a-btn-sm" onClick={() => addItem("quicknav", {
+              <button data-write className="a-btn a-btn-secondary a-btn-sm" onClick={() => addItem("quicknav", {
                 id: newId("quick"), title_mr: "", title_en: "", desc_mr: "", desc_en: "",
                 icon: "arrowRight", target: targetOptions[0]?.value ?? "#about", enabled: true,
               })}>
@@ -559,7 +559,7 @@ export default function HeroForm() {
               </div>
             </div>
             {meta.has_unpublished_changes && (
-              <button className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDiscard(true)}>
+              <button data-write className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDiscard(true)}>
                 <Undo2 size={15} /> Discard draft
               </button>
             )}
@@ -577,10 +577,10 @@ export default function HeroForm() {
         </span>
         <div className="a-flex a-gap-2">
           <button className="a-btn a-btn-ghost" onClick={() => navigate("/admin/hero")}>Cancel</button>
-          <button className="a-btn a-btn-secondary" onClick={() => saveDraft()} disabled={saving || !dirty}>
+          <button data-write className="a-btn a-btn-secondary" onClick={() => saveDraft()} disabled={saving || !dirty}>
             <Save size={16} /> {saving ? "Saving…" : "Save draft"}
           </button>
-          <button className="a-btn a-btn-primary" onClick={() => saveDraft({ thenPublish: true })} disabled={saving}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => saveDraft({ thenPublish: true })} disabled={saving}>
             <Rocket size={16} /> {saving ? "Publishing…" : "Publish"}
           </button>
         </div>

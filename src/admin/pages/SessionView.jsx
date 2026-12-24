@@ -87,7 +87,7 @@ export default function SessionView() {
           <button className="a-btn a-btn-secondary" onClick={() => navigate("/admin/session")}>
             <ArrowLeft size={16} /> Back to list
           </button>
-          <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/session/edit")}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/session/edit")}>
             <Pencil size={16} /> Edit
           </button>
         </div>

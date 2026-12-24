@@ -180,7 +180,7 @@ export default function VideosList() {
         <option value="false">Draft</option>
       </select>
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/videos/new")}>
+        <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/videos/new")}>
           <Plus size={16} /> Add Video/Reel
         </button>
       </div>
@@ -209,10 +209,10 @@ export default function VideosList() {
             <button className="a-action-btn" onClick={() => setViewRow(row)} title="View">
               <Eye size={15} />
             </button>
-            <button className="a-action-btn" onClick={() => navigate(`/admin/videos/${row.id}/edit`)} title="Edit">
+            <button data-write className="a-action-btn" onClick={() => navigate(`/admin/videos/${row.id}/edit`)} title="Edit">
               <Pencil size={15} />
             </button>
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
               <Trash2 size={15} />
             </button>
           </>
@@ -227,7 +227,7 @@ export default function VideosList() {
         footer={
           <>
             <button className="a-btn a-btn-ghost" onClick={() => setViewRow(null)}>Close</button>
-            <button className="a-btn a-btn-primary" onClick={() => navigate(`/admin/videos/${viewRow.id}/edit`)}>
+            <button data-write className="a-btn a-btn-primary" onClick={() => navigate(`/admin/videos/${viewRow.id}/edit`)}>
               <Pencil size={15} /> Edit
             </button>
           </>

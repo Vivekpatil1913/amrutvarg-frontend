@@ -247,7 +247,7 @@ export default function YashogathaStoryForm() {
             </a>
           )}
           {!isNew && (
-            <button className="a-btn a-btn-danger" onClick={() => setConfirmDelete(true)}>
+            <button data-write className="a-btn a-btn-danger" onClick={() => setConfirmDelete(true)}>
               <Trash2 size={16} /> Delete
             </button>
           )}
@@ -382,7 +382,7 @@ export default function YashogathaStoryForm() {
         </span>
         <div className="a-flex a-gap-2">
           <button className="a-btn a-btn-ghost" onClick={back}>Cancel</button>
-          <button className="a-btn a-btn-primary" onClick={save} disabled={saving || invalid}>
+          <button data-write className="a-btn a-btn-primary" onClick={save} disabled={saving || invalid}>
             <Save size={16} /> {saving ? "Saving…" : isNew ? "Create yashogatha" : "Save changes"}
           </button>
         </div>

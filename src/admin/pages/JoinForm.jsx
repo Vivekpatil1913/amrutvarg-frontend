@@ -87,7 +87,7 @@ function Row({ index, total, title, onMove, onRemove, children }) {
                   onClick={() => onMove(-1)} title="Move up"><ArrowUp size={15} /></button>
           <button type="button" className="a-action-btn" disabled={index === total - 1}
                   onClick={() => onMove(1)} title="Move down"><ArrowDown size={15} /></button>
-          <button type="button" className="a-action-btn danger" onClick={onRemove}
+          <button data-write type="button" className="a-action-btn danger" onClick={onRemove}
                   title="Remove"><Trash2 size={15} /></button>
         </div>
       </div>
@@ -323,7 +323,7 @@ export default function JoinForm() {
             title="Registration cards"
             desc="One card per registration route. Numbering follows this order, and each card's button opens the flow chosen below."
             action={draft.cards.length < LIMITS.cards && (
-              <button className="a-btn a-btn-secondary a-btn-sm" onClick={() => setDraft((d) => ({
+              <button data-write className="a-btn a-btn-secondary a-btn-sm" onClick={() => setDraft((d) => ({
                 ...d,
                 cards: [...d.cards, {
                   id: newCardId(), action: options.actions[0]?.value ?? "varg",
@@ -424,7 +424,7 @@ export default function JoinForm() {
                       <div className="a-flex a-gap-2">
                         <TextField label={`Chip ${k + 1} (English)`} max={MAX.chip}
                                    value={n.label_en} onChange={(v) => patchChip(i, k, { label_en: v })} />
-                        <button type="button" className="a-action-btn danger"
+                        <button data-write type="button" className="a-action-btn danger"
                                 title="Remove chip"
                                 onClick={() => patchCard(i, { needs: c.needs.filter((_, x) => x !== k) })}>
                           <Trash2 size={15} />
@@ -433,7 +433,7 @@ export default function JoinForm() {
                     </div>
                   ))}
                   {(c.needs?.length ?? 0) < LIMITS.chips && (
-                    <button type="button" className="a-btn a-btn-secondary a-btn-sm a-mt-1"
+                    <button data-write type="button" className="a-btn a-btn-secondary a-btn-sm a-mt-1"
                             onClick={() => patchCard(i, {
                               needs: [...(c.needs ?? []), { id: newChipId(), label_mr: "", label_en: "" }],
                             })}>
@@ -512,7 +512,7 @@ export default function JoinForm() {
               </div>
             </div>
             {meta.has_unpublished_changes && (
-              <button className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDiscard(true)}>
+              <button data-write className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDiscard(true)}>
                 <Undo2 size={15} /> Discard draft
               </button>
             )}
@@ -532,10 +532,10 @@ export default function JoinForm() {
         </span>
         <div className="a-flex a-gap-2">
           <button className="a-btn a-btn-ghost" onClick={() => navigate("/admin/join")}>Cancel</button>
-          <button className="a-btn a-btn-secondary" onClick={() => save()} disabled={saving || !dirty || invalid}>
+          <button data-write className="a-btn a-btn-secondary" onClick={() => save()} disabled={saving || !dirty || invalid}>
             <Save size={16} /> {saving ? "Saving…" : "Save draft"}
           </button>
-          <button className="a-btn a-btn-primary" onClick={() => save({ thenPublish: true })} disabled={saving || invalid}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => save({ thenPublish: true })} disabled={saving || invalid}>
             <Rocket size={16} /> {saving ? "Publishing…" : "Publish"}
           </button>
         </div>

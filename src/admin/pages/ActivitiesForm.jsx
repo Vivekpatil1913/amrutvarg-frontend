@@ -121,7 +121,7 @@ function Row({ index, total, title, onMove, onRemove, children }) {
                   onClick={() => onMove(-1)} title="Move up"><ArrowUp size={15} /></button>
           <button type="button" className="a-action-btn" disabled={index === total - 1}
                   onClick={() => onMove(1)} title="Move down"><ArrowDown size={15} /></button>
-          <button type="button" className="a-action-btn danger" onClick={onRemove}
+          <button data-write type="button" className="a-action-btn danger" onClick={onRemove}
                   title="Remove"><Trash2 size={15} /></button>
         </div>
       </div>
@@ -323,7 +323,7 @@ export default function ActivitiesForm() {
             title="Activity Cards"
             desc="The grid of activities. Numbering follows this order."
             action={draft.items.length < LIMITS.items && (
-              <button className="a-btn a-btn-secondary a-btn-sm" onClick={() => setDraft((d) => ({
+              <button data-write className="a-btn a-btn-secondary a-btn-sm" onClick={() => setDraft((d) => ({
                 ...d,
                 items: [...d.items, {
                   id: newId(), icon: options.icons[0] ?? "sparkle",
@@ -434,7 +434,7 @@ export default function ActivitiesForm() {
               </div>
             </div>
             {meta.has_unpublished_changes && (
-              <button className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDiscard(true)}>
+              <button data-write className="a-btn a-btn-ghost a-btn-sm a-mt-1" onClick={() => setConfirmDiscard(true)}>
                 <Undo2 size={15} /> Discard draft
               </button>
             )}
@@ -454,10 +454,10 @@ export default function ActivitiesForm() {
         </span>
         <div className="a-flex a-gap-2">
           <button className="a-btn a-btn-ghost" onClick={() => navigate("/admin/activities")}>Cancel</button>
-          <button className="a-btn a-btn-secondary" onClick={() => save()} disabled={saving || !dirty || invalid}>
+          <button data-write className="a-btn a-btn-secondary" onClick={() => save()} disabled={saving || !dirty || invalid}>
             <Save size={16} /> {saving ? "Saving…" : "Save draft"}
           </button>
-          <button className="a-btn a-btn-primary" onClick={() => save({ thenPublish: true })} disabled={saving || invalid}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => save({ thenPublish: true })} disabled={saving || invalid}>
             <Rocket size={16} /> {saving ? "Publishing…" : "Publish"}
           </button>
         </div>

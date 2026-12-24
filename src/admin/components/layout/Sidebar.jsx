@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 import { avatarSrc } from "../../avatar.js";
-import { isStateRole, roleLabel } from "../../lib/roles.js";
+import { isStateRole, isViewerRole, roleLabel } from "../../lib/roles.js";
 
 // `staff: true` marks what division and district managers may open; every
 // other item is state level only. The CMS enforces the same split, so this is
@@ -26,10 +26,10 @@ const NAV_GROUPS = [
     items: [
       { to: "/admin/grievances", icon: MessageSquareWarning, label: "Grievances", staff: true },
       { to: "/admin/melawa", icon: PartyPopper, label: "Melawa Announcements", staff: true },
-      { to: "/admin/vargs", icon: School, label: "Amrut Vargs", staff: true, managersOnly: true },
+      { to: "/admin/vargs", icon: School, label: "Amrut Vargs", staff: true },
       { to: "/admin/varg-activities", icon: CalendarCheck, label: "Amrut Varg Activities", staff: true },
       { to: "/admin/varg-leaders", icon: UserCheck, label: "Amrut Varg Leaders", staff: true },
-      { to: "/admin/register-student", icon: GraduationCap, label: "Register Student", staff: true },
+      { to: "/admin/register-student", icon: GraduationCap, label: "Register Student", staff: true, write: true },
       { to: "/admin/submissions", icon: FileText, label: "Form Submissions", staff: true },
     ],
   },
@@ -80,15 +80,17 @@ const NAV_GROUPS = [
   },
 ];
 
-// The groups this user should see. A state administrator already reaches the
-// vargs through Website > Amrut Varg Section, so the Operations shortcut is
-// for managers only.
+// The groups this user should see. Operations > Amrut Vargs is offered to
+// every role, state administrators included (who also reach it through
+// Website > Amrut Varg Section). `write: true` marks a screen that only
+// records something, which a read-only Viewer is not offered.
 function groupsFor(role) {
   const state = isStateRole(role);
+  const viewer = isViewerRole(role);
   return NAV_GROUPS
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => (state ? !item.managersOnly : item.staff)),
+      items: group.items.filter((item) => (state || item.staff) && !(viewer && item.write)),
     }))
     .filter((group) => group.items.length);
 }

@@ -68,7 +68,7 @@ export default function Media() {
           <h1 className="a-page-title">Media Library</h1>
           <p className="a-page-desc">Images and uploaded assets</p>
         </div>
-        <button
+        <button data-write
           className="a-btn a-btn-primary"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
@@ -112,7 +112,7 @@ export default function Media() {
                     <span style={{ fontSize: "0.6875rem", color: "var(--a-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {asset.original_name}
                     </span>
-                    <button className="a-action-btn danger" style={{ width: "1.5rem", height: "1.5rem" }} onClick={() => setConfirmId(asset.id)} title="Remove">
+                    <button data-write className="a-action-btn danger" style={{ width: "1.5rem", height: "1.5rem" }} onClick={() => setConfirmId(asset.id)} title="Remove">
                       <Trash2 size={12} />
                     </button>
                   </div>

@@ -150,7 +150,7 @@ export default function Masters({ master }) {
         <option value="inactive">Inactive</option>
       </select>
       <div className="a-toolbar-right">
-        <button className="a-btn a-btn-primary" onClick={() => navigate(`/admin/masters/${cfg.key}/new`)}>
+        <button data-write className="a-btn a-btn-primary" onClick={() => navigate(`/admin/masters/${cfg.key}/new`)}>
           <Plus size={16} /> Add new
         </button>
       </div>
@@ -174,11 +174,11 @@ export default function Masters({ master }) {
             <button className="a-action-btn" onClick={() => setViewRow(row)} title="View">
               <Eye size={15} />
             </button>
-            <button className="a-action-btn"
+            <button data-write className="a-action-btn"
                     onClick={() => navigate(`/admin/masters/${cfg.key}/${row.id}/edit`)} title="Edit">
               <Pencil size={15} />
             </button>
-            <button className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
+            <button data-write className="a-action-btn danger" onClick={() => setConfirmId(row.id)} title="Delete">
               <Trash2 size={15} />
             </button>
           </>
@@ -190,7 +190,7 @@ export default function Masters({ master }) {
              footer={
                <>
                  <button className="a-btn a-btn-ghost" onClick={() => setViewRow(null)}>Close</button>
-                 <button className="a-btn a-btn-primary"
+                 <button data-write className="a-btn a-btn-primary"
                          onClick={() => navigate(`/admin/masters/${cfg.key}/${viewRow.id}/edit`)}>
                    <Pencil size={15} /> Edit
                  </button>

@@ -89,7 +89,7 @@ export default function AboutView() {
           <button className="a-btn a-btn-secondary" onClick={() => navigate("/admin/about")}>
             <ArrowLeft size={16} /> Back to list
           </button>
-          <button className="a-btn a-btn-primary" onClick={() => navigate("/admin/about/edit")}>
+          <button data-write className="a-btn a-btn-primary" onClick={() => navigate("/admin/about/edit")}>
             <Pencil size={16} /> Edit
           </button>
         </div>

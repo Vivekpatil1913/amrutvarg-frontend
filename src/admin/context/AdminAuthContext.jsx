@@ -1,11 +1,16 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { api, setToken, getToken, clearToken } from "../api/client.js";
+import { api, setToken, getToken, clearToken, setReadOnly } from "../api/client.js";
+import { isViewerRole } from "../lib/roles.js";
 
 const AdminAuthContext = createContext(null);
 
 export function AdminAuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Keep the API client's read-only guard in step with who is signed in.
+  // Set during render, so it is in force before any page under it mounts.
+  setReadOnly(isViewerRole(user?.role));
 
   useEffect(() => {
     const token = getToken();
@@ -40,6 +45,12 @@ export function AdminAuthProvider({ children }) {
       {children}
     </AdminAuthContext.Provider>
   );
+}
+
+// Whether the signed-in user may change anything (false for a Viewer).
+export function useCanEdit() {
+  const { user } = useAdminAuth();
+  return !isViewerRole(user?.role);
 }
 
 export function useAdminAuth() {
