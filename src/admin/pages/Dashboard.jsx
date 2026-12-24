@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { api } from "../api/client.js";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
-import { isStateRole } from "../lib/roles.js";
+import { isStateRole, roleMayOpen } from "../lib/roles.js";
 import { JurisdictionOverview } from "../components/JurisdictionOverview.jsx";
 import { PramukhLeadersCard } from "../components/PramukhLeadersCard.jsx";
 import { VargLeadersSummary } from "../components/VargLeadersSummary.jsx";
@@ -201,7 +201,17 @@ export default function Dashboard() {
   );
 }
 
+// A link, or for a role that may not open its target (a Viewer and the
+// Website / Content screens) the same content without the link.
+function MaybeLink({ to, className, children }) {
+  const { user } = useAdminAuth();
+  return roleMayOpen(user?.role, to)
+    ? <Link to={to} className={className}>{children}</Link>
+    : <div className={className}>{children}</div>;
+}
+
 function ContentDashboard() {
+  const { user: me } = useAdminAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -291,13 +301,13 @@ function ContentDashboard() {
           // link and adds the button beside it.
           if (card.exportCsv) {
             return <div key={card.label} className="a-stat-tile dash-stat-tile dash-stat-tile--export">
-              <Link to={card.to} className="dash-stat-link">{body}</Link>
+              <MaybeLink to={card.to} className="dash-stat-link">{body}</MaybeLink>
               <button type="button" className="a-btn a-btn-secondary a-btn-sm dash-export-btn" onClick={exportVargCsv} disabled={exporting} title="Download live Amrut Varg activity data as CSV">
                 <Download size={14} /> {exporting ? "Exporting…" : "Export to CSV"}
               </button>
             </div>;
           }
-          return <Link key={card.label} to={card.to} className="a-stat-tile dash-stat-tile">{body}</Link>;
+          return <MaybeLink key={card.label} to={card.to} className="a-stat-tile dash-stat-tile">{body}</MaybeLink>;
         })}
       </div>
 
@@ -337,12 +347,12 @@ function ContentDashboard() {
             <div><span className="dash-eyebrow">CONTENT HEALTH</span><h2>Website content</h2><p>Published and active records at a glance</p></div>
           </header>
           <div className="dash-content-list">
-            {contentItems.map((item) => <Link to={item.to} key={item.label} className="dash-content-row">
+            {contentItems.map((item) => <MaybeLink to={item.to} key={item.label} className="dash-content-row">
               <span className="dash-content-label">{item.label}</span>
               <span className="dash-content-track"><i style={{ width: `${(item.value / maxContent) * 100}%`, background: item.color }} /></span>
               <strong>{loading ? "—" : NUMBER_FORMAT.format(item.value)}</strong>
               <ArrowUpRight size={14} className="dash-content-arrow" />
-            </Link>)}
+            </MaybeLink>)}
           </div>
         </section>
 
@@ -358,8 +368,8 @@ function ContentDashboard() {
 
       <nav className="dash-action-strip" aria-label="Quick actions">
         <Link to="/admin/submissions"><FileText size={15} /> Review submissions <ArrowRight size={14} /></Link>
-        <Link to="/admin/announcements"><Megaphone size={15} /> Manage announcements <ArrowRight size={14} /></Link>
-        <Link to="/admin/footer"><Activity size={15} /> Edit footer links <ArrowRight size={14} /></Link>
+        {roleMayOpen(me?.role, "/admin/announcements") && <Link to="/admin/announcements"><Megaphone size={15} /> Manage announcements <ArrowRight size={14} /></Link>}
+        {roleMayOpen(me?.role, "/admin/footer") && <Link to="/admin/footer"><Activity size={15} /> Edit footer links <ArrowRight size={14} /></Link>}
       </nav>
     </div>
   );

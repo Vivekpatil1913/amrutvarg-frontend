@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
 import { avatarSrc } from "../../avatar.js";
-import { isStateRole, isViewerRole, roleLabel } from "../../lib/roles.js";
+import { isStateRole, isViewerRole, roleLabel, viewerMayOpen } from "../../lib/roles.js";
 
 // `staff: true` marks what division and district managers may open; every
 // other item is state level only. The CMS enforces the same split, so this is
@@ -85,13 +85,20 @@ const NAV_GROUPS = [
 // every role, state administrators included (who also reach it through
 // Website > Amrut Varg Section). `write: true` marks a screen that only
 // records something, which a read-only Viewer is not offered.
+const VIEWER_GROUPS = ["Overview", "Operations"];
+
 function groupsFor(role) {
   const state = isStateRole(role);
   const viewer = isViewerRole(role);
   return NAV_GROUPS
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => (state || item.staff) && !(viewer && item.write)),
+      // A Viewer: the Overview and Operations sections only (Website's
+      // "Amrut Varg Section" shares the /admin/vargs address, so the section
+      // decides), without the write-only items.
+      items: viewer
+        ? (VIEWER_GROUPS.includes(group.label) ? group.items.filter((item) => viewerMayOpen(item.to) && !item.write) : [])
+        : group.items.filter((item) => state || item.staff),
     }))
     .filter((group) => group.items.length);
 }

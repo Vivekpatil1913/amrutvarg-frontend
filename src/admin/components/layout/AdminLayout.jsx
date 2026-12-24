@@ -4,7 +4,7 @@ import { Eye, ShieldAlert } from "lucide-react";
 import { Sidebar } from "./Sidebar.jsx";
 import { Topbar } from "./Topbar.jsx";
 import { useAdminAuth } from "../../context/AdminAuthContext.jsx";
-import { isStateRole, isViewerRole, roleLabel } from "../../lib/roles.js";
+import { isStateRole, isViewerRole, roleLabel, viewerMayOpen } from "../../lib/roles.js";
 
 // Screens division and district managers may open. Everything else is state
 // level; the CMS refuses it anyway, and this says so plainly instead of
@@ -60,7 +60,8 @@ function ViewOnlyForm({ path }) {
 
 export function AdminLayout() {
   const { user, loading } = useAdminAuth();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const [collapsed, setCollapsed] = useState(
     () => localStorage.getItem("av_sidebar_collapsed") === "true"
   );
@@ -81,6 +82,11 @@ export function AdminLayout() {
 
   if (!user) return <Navigate to="/admin/login" replace />;
   const viewer = isViewerRole(user.role);
+  // A Viewer opening a Website / Masters / Content / Governance screen by URL
+  // goes back to the dashboard, with a note saying why.
+  if (viewer && !viewerMayOpen(pathname)) {
+    return <Navigate to="/admin/dashboard" replace state={{ viewerDenied: pathname }} />;
+  }
 
   function toggleCollapsed() {
     const next = !collapsed;
@@ -102,6 +108,15 @@ export function AdminLayout() {
           onMobileMenu={() => setMobileOpen(true)}
         />
         <main className={`a-main${viewer ? " a-readonly" : ""}`}>
+          {viewer && location.state?.viewerDenied && (
+            <div className="a-notice a-notice-info a-readonly-banner" role="status">
+              <ShieldAlert size={18} aria-hidden="true" />
+              <div className="a-notice-body">
+                <p className="a-notice-title">Not available to Viewers</p>
+                <p>Your role (Viewer) can open the Overview and Operations screens only, so you were brought to the Dashboard.</p>
+              </div>
+            </div>
+          )}
           {viewer && viewerBlocked(pathname) ? <ViewOnlyBlocked /> :
            viewer && viewerFormPage(pathname) ? <ViewOnlyForm path={pathname} /> :
            isStateRole(user.role) || staffMayOpen(pathname) ? <Outlet /> : (

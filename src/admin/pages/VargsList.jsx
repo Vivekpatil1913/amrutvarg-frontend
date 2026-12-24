@@ -7,7 +7,7 @@ import { DataTable } from "../components/ui/DataTable.jsx";
 import { ConfirmModal, Modal, useConfirm } from "../components/ui/Modal.jsx";
 import { Badge, Switch } from "../components/ui/Badge.jsx";
 import { useAdminAuth } from "../context/AdminAuthContext.jsx";
-import { isStateRole } from "../lib/roles.js";
+import { isStateRole, isViewerRole } from "../lib/roles.js";
 import { useToast } from "../components/ui/Toast.jsx";
 import { errorMessage } from "../lib/errors.js";
 import { useGeo } from "../components/ui/GeoSelect.jsx";
@@ -206,7 +206,8 @@ export default function VargsList() {
       </select>
       <EntrySourceFilter value={entrySource} onChange={(v) => { setEntrySource(v); setPage(1); }} />
       <div className="a-toolbar-right">
-        {state && (
+        {/* Website section settings: not for a Viewer, who sees Operations only. */}
+        {state && !isViewerRole(user?.role) && (
           <button className="a-btn a-btn-ghost" onClick={() => navigate("/admin/vargs/settings")}>
             <Settings size={16} /> Section settings
           </button>

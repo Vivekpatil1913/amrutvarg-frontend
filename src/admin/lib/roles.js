@@ -20,6 +20,21 @@ export const ASSIGNABLE_ROLES = ["state_coordinator", "division_manager", "distr
 export const isStateRole = (role) => STATE_ROLES.includes(role);
 export const isViewerRole = (role) => role === "viewer";
 
+// A Viewer sees only the Overview and Operations screens (and their own
+// profile). Website, Master Management, Content and Governance are closed to
+// it: hidden from the menu and refused when opened by URL (AdminLayout).
+// /admin/vargs/settings is the Website "Amrut Varg Section", not Operations.
+export const VIEWER_PATHS = [
+  "/admin/dashboard", "/admin/grievances", "/admin/melawa", "/admin/vargs", "/admin/varg-activities",
+  "/admin/varg-leaders", "/admin/registered-students", "/admin/submissions", "/admin/profile",
+];
+export const viewerMayOpen = (path) =>
+  VIEWER_PATHS.some((p) => path === p || path.startsWith(`${p}/`)) && path !== "/admin/vargs/settings";
+
+// Whether a signed-in user's role may open a screen, for links that point
+// into a section the role may not see.
+export const roleMayOpen = (role, path) => !isViewerRole(role) || viewerMayOpen(path);
+
 // The division and district a manager's screens are fixed to, as strings
 // ready for a <select>: a district manager has both, a division manager the
 // division only, and state-level roles neither (empty strings).
